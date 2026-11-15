@@ -43,6 +43,8 @@ const elements = {
   dialogTitle: $("#dialog-title"),
   dialogEyebrow: $("#dialog-eyebrow"),
   saveButton: $("#save-button"),
+  identifiersContainer: $("#identifiers-container"),
+  addIdentifierBtn: $("#add-identifier-btn"),
   pricingLinksContainer: $("#pricing-links-container"),
   relationshipOptions: $("#relationship-options"),
   addPricingLinkBtn: $("#add-pricing-link-btn"),
@@ -130,6 +132,43 @@ function renderPricingLinkRow(link = { title: "", price: null, url: "" }) {
   removeBtn.addEventListener("click", () => row.remove());
 
   row.append(titleInput, priceInput, urlInput, removeBtn);
+  return row;
+}
+
+function renderIdentifierRow(identifier = { id: "IP4_ADDRESS", name: "" }) {
+  const row = node("div", "identifier-row");
+
+  const typeSelect = document.createElement("select");
+  typeSelect.className = "identifier-select-type";
+  const idOptions = [
+    { value: "IP4_ADDRESS", label: "IPv4 Address" },
+    { value: "IP6_ADDRESS", label: "IPv6 Address" },
+    { value: "INTERNAL", label: "Internal Hostname" },
+    { value: "EXTERNAL", label: "External Domain" },
+    { value: "MDNS", label: "mDNS (.local)" },
+    { value: "BLUETOOTH", label: "Bluetooth / MAC" }
+  ];
+  idOptions.forEach((opt) => {
+    const option = document.createElement("option");
+    option.value = opt.value;
+    option.textContent = opt.label;
+    if (identifier.id === opt.value) option.selected = true;
+    typeSelect.append(option);
+  });
+
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.className = "identifier-input-name";
+  nameInput.placeholder = "e.g. 192.168.1.1, host.local";
+  nameInput.maxLength = 120;
+  nameInput.value = identifier.name || "";
+
+  const removeBtn = node("button", "icon-button danger", "×");
+  removeBtn.type = "button";
+  removeBtn.setAttribute("aria-label", "Remove identifier");
+  removeBtn.addEventListener("click", () => row.remove());
+
+  row.append(typeSelect, nameInput, removeBtn);
   return row;
 }
 
@@ -288,7 +327,11 @@ function renderTopology() {
       const meta = node("span", "node-meta");
       if (item.vlan != null) meta.append(node("span", "", `VLAN ${item.vlan}`));
       if (item.acquisitionState === "TO_PURCHASE") meta.append(node("span", "purchase-tag", "TO BUY"));
-      if (item.ipAddress) meta.append(node("span", "", item.ipAddress));
+      if (item.identifiers?.length) {
+        item.identifiers.forEach((ident) => {
+          if (ident.name) meta.append(node("span", "", ident.name));
+        });
+      }
       if (meta.childElementCount) card.append(meta);
       card.addEventListener("click", () => openDialog(item));
       nodes.append(card);
@@ -334,8 +377,9 @@ function renderInventory() {
   const acquisition = elements.stateFilter.value;
   const implementation = elements.implFilter ? elements.implFilter.value : "";
   const filtered = state.entities.filter((item) => {
+    const identSearch = (item.identifiers || []).map((i) => `${i.id || ""} ${i.name || ""}`).join(" ");
     const pricingSearch = (item.pricingLinks || []).map((l) => `${l.title || ""} ${l.price != null ? l.price : ""} ${l.url || ""}`).join(" ");
-    const searchable = [item.name, item.role, item.description, item.ipAddress, item.implementationState || "", ...item.requiredNetworkAccess, pricingSearch].join(" ").toLowerCase();
+    const searchable = [item.name, item.role, item.description, item.implementationState || "", identSearch, ...item.requiredNetworkAccess, pricingSearch].join(" ").toLowerCase();
     return (!search || searchable.includes(search)) &&
            (!type || item.type === type) &&
            (!acquisition || item.acquisitionState === acquisition) &&
@@ -416,7 +460,11 @@ function renderNetwork() {
     const members = node("div", "vlan-entities");
     entities.forEach((item) => {
       members.append(node("span", "vlan-entity", item.name));
-      if (item.ipAddress) members.append(node("span", "vlan-entity ip", item.ipAddress));
+      if (item.identifiers?.length) {
+        item.identifiers.forEach((ident) => {
+          if (ident.name) members.append(node("span", "vlan-entity ip", ident.name));
+        });
+      }
     });
     card.append(head, members);
     elements.vlanGrid.append(card);
@@ -452,12 +500,17 @@ function openDialog(entity = null) {
     form.elements.acquisitionState.value = entity.acquisitionState;
     form.elements.implementationState.value = entity.implementationState || "NOT_IMPLEMENTED";
     form.elements.role.value = entity.role;
-    form.elements.ipAddress.value = entity.ipAddress || "";
     form.elements.vlan.value = entity.vlan ?? "";
     form.elements.requiredNetworkAccess.value = entity.requiredNetworkAccess.join(", ");
     form.elements.description.value = entity.description;
   } else {
     form.elements.implementationState.value = "NOT_IMPLEMENTED";
+  }
+  elements.identifiersContainer.replaceChildren();
+  if (entity?.identifiers?.length) {
+    entity.identifiers.forEach((ident) => {
+      elements.identifiersContainer.append(renderIdentifierRow(ident));
+    });
   }
   elements.pricingLinksContainer.replaceChildren();
   if (entity?.pricingLinks?.length) {
@@ -498,6 +551,13 @@ elements.entityForm.addEventListener("submit", async (event) => {
   const form = event.currentTarget;
   const data = new FormData(form);
   const id = data.get("id");
+  const identifiers = $$(".identifier-row", form).map((row) => {
+    const id = $(".identifier-select-type", row).value;
+    const name = $(".identifier-input-name", row).value.trim();
+    if (!name) return null;
+    return { id, name };
+  }).filter(Boolean);
+
   const pricingLinks = $$(".pricing-link-row", form).map((row) => {
     const title = $(".pricing-input-title", row).value.trim();
     const priceVal = $(".pricing-input-price", row).value.trim();
@@ -517,10 +577,10 @@ elements.entityForm.addEventListener("submit", async (event) => {
     acquisitionState: data.get("acquisitionState"),
     implementationState: data.get("implementationState") || "NOT_IMPLEMENTED",
     description: data.get("description"),
-    ipAddress: data.get("ipAddress") || null,
     vlan: data.get("vlan") ? Number(data.get("vlan")) : null,
     requiredNetworkAccess: data.get("requiredNetworkAccess").split(",").map((value) => value.trim()).filter(Boolean),
     linksTo: $$('input[name="linksTo"]:checked', form).map((input) => input.value),
+    identifiers: identifiers,
     pricingLinks: pricingLinks
   };
   try {
@@ -534,6 +594,10 @@ elements.entityForm.addEventListener("submit", async (event) => {
   } catch (error) {
     notify(`Could not save entity: ${error.message}`, true);
   }
+});
+
+elements.addIdentifierBtn.addEventListener("click", () => {
+  elements.identifiersContainer.append(renderIdentifierRow());
 });
 
 elements.addPricingLinkBtn.addEventListener("click", () => {

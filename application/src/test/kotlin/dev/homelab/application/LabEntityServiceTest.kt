@@ -2,6 +2,8 @@ package dev.homelab.application
 
 import dev.homelab.domain.AcquisitionState
 import dev.homelab.domain.EntityType
+import dev.homelab.domain.IdType
+import dev.homelab.domain.Identifiers
 import dev.homelab.domain.ImplementationState
 import dev.homelab.domain.LabEntity
 import dev.homelab.domain.LabEntityInput
@@ -60,6 +62,23 @@ class LabEntityServiceTest {
             PricingLink("https://example.com/nas", "Amazon", BigDecimal("399.99")),
             PricingLink("https://shop.example.com/item", null, null)
         ), entityWithLinks.pricingLinks)
+    }
+
+    @Test
+    fun `create normalizes identifiers`() {
+        val entityWithIdentifiers = service.create(input.copy(
+            identifiers = listOf(
+                Identifiers(IdType.IP4_ADDRESS, " 192.168.1.100 "),
+                Identifiers(IdType.INTERNAL, "  host.local  "),
+                Identifiers(IdType.EXTERNAL, "   "),
+                Identifiers(IdType.MDNS, null)
+            )
+        ))
+
+        assertEquals(listOf(
+            Identifiers(IdType.IP4_ADDRESS, "192.168.1.100"),
+            Identifiers(IdType.INTERNAL, "host.local")
+        ), entityWithIdentifiers.identifiers)
     }
 
     @Test

@@ -237,12 +237,15 @@ h1 { margin: 9px 0 5px; font: 600 29px "Space Grotesk", "Segoe UI", sans-serif; 
 .span-two { grid-column: span 2; }
 .required { color: #c16e57; }
 .optional { margin-left: 4px; color: #9ba49e; font-size: 9px; font-weight: 400; }
-.pricing-links-field { min-width: 0; }
+.pricing-links-field, .identifiers-field { min-width: 0; }
 .field-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
-.pricing-links-list { display: grid; gap: 6px; max-height: 160px; overflow-y: auto; padding-right: 2px; }
+.pricing-links-list, .identifiers-list { display: grid; gap: 6px; max-height: 160px; overflow-y: auto; padding-right: 2px; }
 .pricing-links-list:empty::after { content: "No pricing links added yet."; color: #949d96; font-size: 9px; font-style: italic; }
+.identifiers-list:empty::after { content: "No identifiers added yet."; color: #949d96; font-size: 9px; font-style: italic; }
 .pricing-link-row { display: grid; grid-template-columns: minmax(100px, 1.1fr) minmax(75px, 0.7fr) minmax(130px, 1.8fr) 28px; gap: 6px; align-items: center; }
 .pricing-link-row input { min-height: 31px; padding: 6px 8px; font-size: 10px; }
+.identifier-row { display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(160px, 2fr) 28px; gap: 6px; align-items: center; }
+.identifier-row select, .identifier-row input { min-height: 31px; padding: 6px 8px; font-size: 10px; }
 .relationship-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .relationship-field legend { margin-bottom: 7px; color: #56645a; font-size: 10px; font-weight: 600; }
 .relationship-options { display: flex; max-height: 100px; flex-wrap: wrap; gap: 6px; overflow: auto; }

@@ -33,11 +33,102 @@ enum class AcquisitionState {
     TO_PURCHASE
 }
 
+/**
+ * Qualifies an Identifier
+ */
+enum class IdClass {
+    /**
+     * Identifies a NIC, Bluetooth or Wireless Device connection
+     */
+    MAC_ADDRESS,
+
+    /**
+     * IP4 or IP6 Internet Address
+     */
+    IP_ADDRESS,
+
+    /**
+     * DNS friendly name such as www.microsoft.com
+     */
+    HOST_NAME,
+}
+
+enum class IdType(val idClass: IdClass) {
+    /**
+     * BLE and other Bluetooth devices
+     */
+    BLUETOOTH(IdClass.MAC_ADDRESS) {
+        override fun validationExpression(): Regex {
+            return "^[0-9a-fA-F]{2}([-:]?)[0-9a-fA-F]{2}(\\1[0-9a-fA-F]{2}){4}$".toRegex()
+        }
+    },
+
+    /**
+     * Raw IP 4 Addresses
+     */
+    IP4_ADDRESS(IdClass.IP_ADDRESS) {
+        override fun validationExpression(): Regex {
+            return "^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$".toRegex()
+        }
+    },
+
+    /**
+     * IP version 6 addresses
+     */
+    IP6_ADDRESS(IdClass.IP_ADDRESS) {
+        override fun validationExpression(): Regex {
+            return "^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$".toRegex()
+        }
+    },
+
+    /**
+     * mDNS broadcast address
+     * Generally does not work across VLAN's
+     */
+    MDNS(IdClass.HOST_NAME) {
+        /**
+         * Valid mDNS (Multicast DNS) names strictly use the `.local`.
+         * A valid mDNS name consists of a hostname label followed by the .local suffix (e.g., Eadu.local, raspberrypi.local)
+         */
+        override fun validationExpression(): Regex {
+            return "^[a-zA-Z0-9-_]+\\.local$".toRegex(RegexOption.IGNORE_CASE)
+        }
+    },
+
+    /**
+     * External URL such as subdomain.mydomain.com
+     */
+    EXTERNAL(IdClass.HOST_NAME) {
+        override fun validationExpression(): Regex {
+            return "^([a-zA-Z0-9]([a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$".toRegex()
+        }
+    },
+
+    /**
+     * local name such as a computer or network name
+     */
+    INTERNAL(IdClass.HOST_NAME) {
+        /**
+         * This should accept a valid NETBIOS, Linux or macOS name
+         */
+        override fun validationExpression(): Regex {
+            return "^[a-zA-Z0-9_.-]+$".toRegex()
+        }
+    };
+
+    abstract fun validationExpression(): Regex
+
+}
+
 data class PricingLink(
     val url: String = "",
     val title: String? = null,
     val price: BigDecimal? = null
 )
+
+data class Identifiers(val id: IdType = IdType.IP4_ADDRESS, val name: String? = null) {
+
+}
 
 data class LabEntity(
     val id: String = UUID.randomUUID().toString(),
@@ -47,10 +138,10 @@ data class LabEntity(
     val acquisitionState: AcquisitionState,
     val implementationState: ImplementationState = ImplementationState.NOT_IMPLEMENTED,
     val description: String = "",
-    val ipAddress: String? = null,
     val vlan: Int? = null,
     val requiredNetworkAccess: List<String> = emptyList(),
     val linksTo: List<String> = emptyList(),
+    val identifiers: List<Identifiers> = emptyList(),
     val pricingLinks: List<PricingLink> = emptyList()
 )
 
@@ -61,9 +152,9 @@ data class LabEntityInput(
     val acquisitionState: AcquisitionState,
     val implementationState: ImplementationState = ImplementationState.NOT_IMPLEMENTED,
     val description: String = "",
-    val ipAddress: String? = null,
     val vlan: Int? = null,
     val requiredNetworkAccess: List<String> = emptyList(),
     val linksTo: List<String> = emptyList(),
+    val identifiers: List<Identifiers> = emptyList(),
     val pricingLinks: List<PricingLink> = emptyList()
 )

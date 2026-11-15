@@ -3,6 +3,8 @@ package dev.homelab.web;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
+import dev.homelab.domain.IdType;
+import dev.homelab.domain.Identifiers;
 import dev.homelab.domain.ImplementationState;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityInput;
@@ -39,10 +41,13 @@ public class LabEntityControllerTest {
             AcquisitionState.TO_PURCHASE,
             ImplementationState.IN_USE,
             "A test server with multiple pricing links",
-            null,
             30,
             List.of("LAN"),
             List.of(),
+            List.of(
+                new Identifiers(IdType.IP4_ADDRESS, "192.168.30.10"),
+                new Identifiers(IdType.INTERNAL, "nas.lan")
+            ),
             List.of(
                 new PricingLink("https://www.amazon.com/item", "Amazon", new BigDecimal("399.99")),
                 new PricingLink("https://www.newegg.com/item", "NewEgg", new BigDecimal("389.99")),
@@ -57,6 +62,12 @@ public class LabEntityControllerTest {
             .andExpect(jsonPath("$.id").isNotEmpty())
             .andExpect(jsonPath("$.name").value("Test NAS Server"))
             .andExpect(jsonPath("$.implementationState").value("IN_USE"))
+            .andExpect(jsonPath("$.identifiers").isArray())
+            .andExpect(jsonPath("$.identifiers.length()").value(2))
+            .andExpect(jsonPath("$.identifiers[0].id").value("IP4_ADDRESS"))
+            .andExpect(jsonPath("$.identifiers[0].name").value("192.168.30.10"))
+            .andExpect(jsonPath("$.identifiers[1].id").value("INTERNAL"))
+            .andExpect(jsonPath("$.identifiers[1].name").value("nas.lan"))
             .andExpect(jsonPath("$.pricingLinks").isArray())
             .andExpect(jsonPath("$.pricingLinks.length()").value(3))
             .andExpect(jsonPath("$.pricingLinks[0].title").value("Amazon"))
@@ -72,6 +83,7 @@ public class LabEntityControllerTest {
         mockMvc.perform(get("/api/entities/" + created.getId()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.name").value("Test NAS Server"))
+            .andExpect(jsonPath("$.identifiers.length()").value(2))
             .andExpect(jsonPath("$.pricingLinks.length()").value(3));
 
         // Clean up
@@ -89,9 +101,9 @@ public class LabEntityControllerTest {
             ImplementationState.NOT_IMPLEMENTED,
             "",
             null,
-            null,
             List.of(),
             List.of(),
+            List.of(new Identifiers(IdType.MDNS, "minimal.local")),
             List.of(
                 new PricingLink("https://example.com/no-title-no-price", null, null),
                 new PricingLink("https://example.com/only-title", "AliExpress", null),
@@ -104,6 +116,9 @@ public class LabEntityControllerTest {
                 .content(objectMapper.writeValueAsString(input)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.implementationState").value("NOT_IMPLEMENTED"))
+            .andExpect(jsonPath("$.identifiers.length()").value(1))
+            .andExpect(jsonPath("$.identifiers[0].id").value("MDNS"))
+            .andExpect(jsonPath("$.identifiers[0].name").value("minimal.local"))
             .andExpect(jsonPath("$.pricingLinks.length()").value(3))
             .andExpect(jsonPath("$.pricingLinks[0].url").value("https://example.com/no-title-no-price"))
             .andExpect(jsonPath("$.pricingLinks[1].title").value("AliExpress"))

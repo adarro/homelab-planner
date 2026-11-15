@@ -3,6 +3,8 @@ package dev.homelab.web;
 import dev.homelab.application.LabEntityService;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
+import dev.homelab.domain.IdType;
+import dev.homelab.domain.Identifiers;
 import dev.homelab.domain.ImplementationState;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityRepository;
@@ -28,20 +30,32 @@ public class DemoData {
                 List.of(
                     new LabEntity("gateway", "OPNsense router", EntityType.HARDWARE, "Gateway & firewall",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "Routes between trusted, server, and IoT networks.",
-                        "192.168.1.1", 1, List.of("Internet", "Inter-VLAN routing"), List.of("vlan-admin"), List.of()),
+                        1, List.of("Internet", "Inter-VLAN routing"), List.of("vlan-admin"),
+                        List.of(new Identifiers(IdType.IP4_ADDRESS, "192.168.1.1")),
+                        List.of()),
                     new LabEntity("switch", "Managed switch", EntityType.HARDWARE, "Core switch",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "Trunk uplink with tagged VLANs.",
-                        "192.168.1.2", 1, List.of("VLAN trunk"),
-                        List.of("gateway", "vlan-admin", "vlan-servers", "vlan-iot", "vlan-storage"), List.of()),
+                        1, List.of("VLAN trunk"),
+                        List.of("gateway", "vlan-admin", "vlan-servers", "vlan-iot", "vlan-storage"),
+                        List.of(new Identifiers(IdType.IP4_ADDRESS, "192.168.1.2")),
+                        List.of()),
                     new LabEntity("host", "Proxmox host", EntityType.HARDWARE, "Virtualization host",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "Runs virtual machines and containers.",
-                        "192.168.10.10", 10, List.of("Admin LAN", "Storage"), List.of("switch", "vlan-servers"), List.of()),
+                        10, List.of("Admin LAN", "Storage"), List.of("switch", "vlan-servers"),
+                        List.of(new Identifiers(IdType.IP4_ADDRESS, "192.168.10.10")),
+                        List.of()),
                     new LabEntity("home-assistant", "Home Assistant", EntityType.SERVICE, "Home automation",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "Smart home control plane.",
-                        "192.168.20.20", 20, List.of("IoT devices", "Admin LAN"), List.of("host", "vlan-iot"), List.of()),
+                        20, List.of("IoT devices", "Admin LAN"), List.of("host", "vlan-iot"),
+                        List.of(
+                            new Identifiers(IdType.IP4_ADDRESS, "192.168.20.20"),
+                            new Identifiers(IdType.MDNS, "homeassistant.local")
+                        ),
+                        List.of()),
                     new LabEntity("nas", "4-bay NAS", EntityType.HARDWARE, "Storage",
                         AcquisitionState.TO_PURCHASE, ImplementationState.NOT_IMPLEMENTED, "Shared storage and backup target.",
-                        null, 30, List.of("Server VLAN", "Backup"), List.of("vlan-storage"),
+                        30, List.of("Server VLAN", "Backup"), List.of("vlan-storage"),
+                        List.of(new Identifiers(IdType.INTERNAL, "nas.homelab.local")),
                         List.of(
                             new PricingLink("https://www.amazon.com/dp/B08NAS4BAY", "Amazon", new BigDecimal("399.99")),
                             new PricingLink("https://www.newegg.com/p/N82E168NAS4BAY", "NewEgg", new BigDecimal("389.99")),
@@ -49,15 +63,17 @@ public class DemoData {
                         )),
                     new LabEntity("adguard", "AdGuard Home", EntityType.SOFTWARE, "DNS filtering",
                         AcquisitionState.OWNED, ImplementationState.RETIRED, "Local DNS and network-wide ad blocking.",
-                        "192.168.10.53", 10, List.of("DNS", "All VLANs"), List.of("host", "switch", "vlan-servers"), List.of()),
+                        10, List.of("DNS", "All VLANs"), List.of("host", "switch", "vlan-servers"),
+                        List.of(new Identifiers(IdType.IP4_ADDRESS, "192.168.10.53")),
+                        List.of()),
                     new LabEntity("vlan-admin", "Management", EntityType.NETWORK, "VLAN 1",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Trusted management and admin devices.", null, 1, List.of(), List.of(), List.of()),
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Trusted management and admin devices.", 1, List.of(), List.of(), List.of(), List.of()),
                     new LabEntity("vlan-servers", "Servers", EntityType.NETWORK, "VLAN 10",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Hosts and internal services.", null, 10, List.of(), List.of(), List.of()),
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Hosts and internal services.", 10, List.of(), List.of(), List.of(), List.of()),
                     new LabEntity("vlan-iot", "IoT", EntityType.NETWORK, "VLAN 20",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Smart home devices and automation.", null, 20, List.of(), List.of(), List.of()),
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Smart home devices and automation.", 20, List.of(), List.of(), List.of(), List.of()),
                     new LabEntity("vlan-storage", "Storage", EntityType.NETWORK, "VLAN 30",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "NAS and backup traffic.", null, 30, List.of(), List.of(), List.of())
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "NAS and backup traffic.", 30, List.of(), List.of(), List.of(), List.of())
                 ).forEach(repository::save);
             }
         };

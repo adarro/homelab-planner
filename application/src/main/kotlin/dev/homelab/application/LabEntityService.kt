@@ -17,9 +17,10 @@ class LabEntityService(private val repository: LabEntityRepository) {
         return repository.save(LabEntity(name = normalized.name, type = normalized.type,
             role = normalized.role, acquisitionState = normalized.acquisitionState,
             implementationState = normalized.implementationState,
-            description = normalized.description, ipAddress = normalized.ipAddress,
+            description = normalized.description,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
-            linksTo = normalized.linksTo, pricingLinks = normalized.pricingLinks))
+            linksTo = normalized.linksTo, identifiers = normalized.identifiers,
+            pricingLinks = normalized.pricingLinks))
     }
 
     fun update(id: String, input: LabEntityInput): LabEntity {
@@ -29,9 +30,10 @@ class LabEntityService(private val repository: LabEntityRepository) {
         return repository.save(LabEntity(id = id, name = normalized.name, type = normalized.type,
             role = normalized.role, acquisitionState = normalized.acquisitionState,
             implementationState = normalized.implementationState,
-            description = normalized.description, ipAddress = normalized.ipAddress,
+            description = normalized.description,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
-            linksTo = normalized.linksTo, pricingLinks = normalized.pricingLinks))
+            linksTo = normalized.linksTo, identifiers = normalized.identifiers,
+            pricingLinks = normalized.pricingLinks))
     }
 
     fun delete(id: String) {
@@ -46,9 +48,16 @@ class LabEntityService(private val repository: LabEntityRepository) {
         name = input.name.trim(),
         role = input.role.trim(),
         description = input.description.trim(),
-        ipAddress = input.ipAddress?.trim()?.takeIf(String::isNotEmpty),
         requiredNetworkAccess = input.requiredNetworkAccess.map(String::trim).filter(String::isNotEmpty).distinct(),
         linksTo = input.linksTo.distinct(),
+        identifiers = input.identifiers
+            .map { ident ->
+                ident.copy(
+                    name = ident.name?.trim()?.takeIf(String::isNotEmpty)
+                )
+            }
+            .filter { !it.name.isNullOrBlank() }
+            .distinct(),
         pricingLinks = input.pricingLinks
             .map { link ->
                 link.copy(
