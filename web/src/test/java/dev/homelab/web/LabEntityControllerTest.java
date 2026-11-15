@@ -45,7 +45,7 @@ public class LabEntityControllerTest {
             List.of("LAN"),
             List.of(),
             List.of(
-                new Identifiers(IdType.IP4_ADDRESS, "192.168.30.10"),
+                new Identifiers(IdType.IP4_ADDRESS, "192.168.30.10", 8080),
                 new Identifiers(IdType.INTERNAL, "nas.lan")
             ),
             List.of(
@@ -66,8 +66,10 @@ public class LabEntityControllerTest {
             .andExpect(jsonPath("$.identifiers.length()").value(2))
             .andExpect(jsonPath("$.identifiers[0].id").value("IP4_ADDRESS"))
             .andExpect(jsonPath("$.identifiers[0].name").value("192.168.30.10"))
+            .andExpect(jsonPath("$.identifiers[0].port").value(8080))
             .andExpect(jsonPath("$.identifiers[1].id").value("INTERNAL"))
             .andExpect(jsonPath("$.identifiers[1].name").value("nas.lan"))
+            .andExpect(jsonPath("$.identifiers[1].port").doesNotExist())
             .andExpect(jsonPath("$.pricingLinks").isArray())
             .andExpect(jsonPath("$.pricingLinks.length()").value(3))
             .andExpect(jsonPath("$.pricingLinks[0].title").value("Amazon"))

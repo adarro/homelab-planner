@@ -32,7 +32,7 @@ public class SerializationTest {
             ImplementationState.IN_USE,
             "Description", 30, List.of("LAN"), List.of(),
             List.of(
-                new Identifiers(IdType.IP4_ADDRESS, "192.168.30.10"),
+                new Identifiers(IdType.IP4_ADDRESS, "192.168.30.10", 8080),
                 new Identifiers(IdType.INTERNAL, "nas.local")
             ),
             List.of(
@@ -46,10 +46,12 @@ public class SerializationTest {
 
         assertEquals(ImplementationState.IN_USE, deserialized.getImplementationState());
         assertEquals(2, deserialized.getIdentifiers().size());
-        assertEquals(IdType.IP4_ADDRESS, deserialized.getIdentifiers().get(0).getId());
+        assertEquals(IdType.IP4_ADDRESS, deserialized.getIdentifiers().getFirst().getId());
         assertEquals("192.168.30.10", deserialized.getIdentifiers().get(0).getName());
+        assertEquals(8080, deserialized.getIdentifiers().get(0).getPort());
         assertEquals(IdType.INTERNAL, deserialized.getIdentifiers().get(1).getId());
         assertEquals("nas.local", deserialized.getIdentifiers().get(1).getName());
+        assertNull(deserialized.getIdentifiers().get(1).getPort());
         assertEquals(2, deserialized.getPricingLinks().size());
         assertEquals("Amazon", deserialized.getPricingLinks().getFirst().getTitle());
         assertEquals(new BigDecimal("399.99"), deserialized.getPricingLinks().get(0).getPrice());

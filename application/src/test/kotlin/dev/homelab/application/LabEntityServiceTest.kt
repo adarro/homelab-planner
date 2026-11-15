@@ -68,17 +68,32 @@ class LabEntityServiceTest {
     fun `create normalizes identifiers`() {
         val entityWithIdentifiers = service.create(input.copy(
             identifiers = listOf(
-                Identifiers(IdType.IP4_ADDRESS, " 192.168.1.100 "),
+                Identifiers(IdType.IP4_ADDRESS, " 192.168.1.100 ", 8080),
                 Identifiers(IdType.INTERNAL, "  host.local  "),
-                Identifiers(IdType.EXTERNAL, "   "),
-                Identifiers(IdType.MDNS, null)
+                Identifiers(IdType.EXTERNAL, "   ", 443),
+                Identifiers(IdType.MDNS, null, 80)
             )
         ))
 
         assertEquals(listOf(
-            Identifiers(IdType.IP4_ADDRESS, "192.168.1.100"),
-            Identifiers(IdType.INTERNAL, "host.local")
+            Identifiers(IdType.IP4_ADDRESS, "192.168.1.100", 8080),
+            Identifiers(IdType.INTERNAL, "host.local", null)
         ), entityWithIdentifiers.identifiers)
+    }
+
+    @Test
+    fun `create rejects invalid port in identifiers`() {
+        assertFailsWith<IllegalArgumentException> {
+            service.create(input.copy(
+                identifiers = listOf(Identifiers(IdType.IP4_ADDRESS, "192.168.1.100", 0))
+            ))
+        }
+
+        assertFailsWith<IllegalArgumentException> {
+            service.create(input.copy(
+                identifiers = listOf(Identifiers(IdType.IP4_ADDRESS, "192.168.1.100", 70000))
+            ))
+        }
     }
 
     @Test

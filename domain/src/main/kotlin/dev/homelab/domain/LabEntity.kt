@@ -126,7 +126,7 @@ data class PricingLink(
     val price: BigDecimal? = null
 )
 
-data class Identifiers(val id: IdType = IdType.IP4_ADDRESS, val name: String? = null) {
+data class Identifiers @JvmOverloads constructor(val id: IdType = IdType.IP4_ADDRESS, val name: String? = null, val port: Int? = null) {
 
 }
 

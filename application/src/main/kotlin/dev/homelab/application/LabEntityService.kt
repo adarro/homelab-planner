@@ -53,7 +53,8 @@ class LabEntityService(private val repository: LabEntityRepository) {
         identifiers = input.identifiers
             .map { ident ->
                 ident.copy(
-                    name = ident.name?.trim()?.takeIf(String::isNotEmpty)
+                    name = ident.name?.trim()?.takeIf(String::isNotEmpty),
+                    port = ident.port
                 )
             }
             .filter { !it.name.isNullOrBlank() }
@@ -74,6 +75,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
         require(input.name.isNotBlank()) { "Name is required." }
         require(input.role.isNotBlank()) { "Role is required." }
         require(input.vlan == null || input.vlan in 1..4094) { "VLAN must be between 1 and 4094." }
+        require(input.identifiers.all { it.port == null || it.port in 1..65535 }) { "Port must be between 1 and 65535." }
         require(input.pricingLinks.all { link -> val price = link.price; price == null || price >= BigDecimal.ZERO }) { "Price cannot be negative." }
         require(input.linksTo.none { it == currentId }) { "An entity cannot be linked to itself." }
         val existingIds = repository.findAll().mapTo(mutableSetOf()) { it.id }

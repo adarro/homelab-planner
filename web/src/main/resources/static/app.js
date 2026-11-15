@@ -135,7 +135,7 @@ function renderPricingLinkRow(link = { title: "", price: null, url: "" }) {
   return row;
 }
 
-function renderIdentifierRow(identifier = { id: "IP4_ADDRESS", name: "" }) {
+function renderIdentifierRow(identifier = { id: "IP4_ADDRESS", name: "", port: null }) {
   const row = node("div", "identifier-row");
 
   const typeSelect = document.createElement("select");
@@ -163,12 +163,20 @@ function renderIdentifierRow(identifier = { id: "IP4_ADDRESS", name: "" }) {
   nameInput.maxLength = 120;
   nameInput.value = identifier.name || "";
 
+  const portInput = document.createElement("input");
+  portInput.type = "number";
+  portInput.className = "identifier-input-port";
+  portInput.placeholder = "Port";
+  portInput.min = "1";
+  portInput.max = "65535";
+  portInput.value = identifier.port != null ? identifier.port : "";
+
   const removeBtn = node("button", "icon-button danger", "×");
   removeBtn.type = "button";
   removeBtn.setAttribute("aria-label", "Remove identifier");
   removeBtn.addEventListener("click", () => row.remove());
 
-  row.append(typeSelect, nameInput, removeBtn);
+  row.append(typeSelect, nameInput, portInput, removeBtn);
   return row;
 }
 
@@ -329,7 +337,10 @@ function renderTopology() {
       if (item.acquisitionState === "TO_PURCHASE") meta.append(node("span", "purchase-tag", "TO BUY"));
       if (item.identifiers?.length) {
         item.identifiers.forEach((ident) => {
-          if (ident.name) meta.append(node("span", "", ident.name));
+          if (ident.name) {
+            const label = ident.port != null ? `${ident.name}:${ident.port}` : ident.name;
+            meta.append(node("span", "", label));
+          }
         });
       }
       if (meta.childElementCount) card.append(meta);
@@ -377,7 +388,7 @@ function renderInventory() {
   const acquisition = elements.stateFilter.value;
   const implementation = elements.implFilter ? elements.implFilter.value : "";
   const filtered = state.entities.filter((item) => {
-    const identSearch = (item.identifiers || []).map((i) => `${i.id || ""} ${i.name || ""}`).join(" ");
+    const identSearch = (item.identifiers || []).map((i) => `${i.id || ""} ${i.name || ""} ${i.port != null ? i.port : ""}`).join(" ");
     const pricingSearch = (item.pricingLinks || []).map((l) => `${l.title || ""} ${l.price != null ? l.price : ""} ${l.url || ""}`).join(" ");
     const searchable = [item.name, item.role, item.description, item.implementationState || "", identSearch, ...item.requiredNetworkAccess, pricingSearch].join(" ").toLowerCase();
     return (!search || searchable.includes(search)) &&
@@ -462,7 +473,10 @@ function renderNetwork() {
       members.append(node("span", "vlan-entity", item.name));
       if (item.identifiers?.length) {
         item.identifiers.forEach((ident) => {
-          if (ident.name) members.append(node("span", "vlan-entity ip", ident.name));
+          if (ident.name) {
+            const label = ident.port != null ? `${ident.name}:${ident.port}` : ident.name;
+            members.append(node("span", "vlan-entity ip", label));
+          }
         });
       }
     });
@@ -554,8 +568,13 @@ elements.entityForm.addEventListener("submit", async (event) => {
   const identifiers = $$(".identifier-row", form).map((row) => {
     const id = $(".identifier-select-type", row).value;
     const name = $(".identifier-input-name", row).value.trim();
+    const portVal = $(".identifier-input-port", row)?.value.trim();
     if (!name) return null;
-    return { id, name };
+    return {
+      id,
+      name,
+      port: portVal !== "" && !isNaN(Number(portVal)) ? Number(portVal) : null
+    };
   }).filter(Boolean);
 
   const pricingLinks = $$(".pricing-link-row", form).map((row) => {

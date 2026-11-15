@@ -16,7 +16,7 @@ public class IdentifiersDeserializer extends JsonDeserializer<Identifiers> {
     public Identifiers deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         TreeNode node = p.getCodec().readTree(p);
         if (node instanceof TextNode textNode) {
-            return new Identifiers(IdType.IP4_ADDRESS, textNode.asText());
+            return new Identifiers(IdType.IP4_ADDRESS, textNode.asText(), null);
         } else if (node instanceof ObjectNode objectNode) {
             IdType idType = IdType.IP4_ADDRESS;
             if (objectNode.hasNonNull("id")) {
@@ -28,8 +28,19 @@ public class IdentifiersDeserializer extends JsonDeserializer<Identifiers> {
             String name = objectNode.hasNonNull("name") && !objectNode.get("name").asText().isBlank()
                 ? objectNode.get("name").asText().trim()
                 : null;
-            return new Identifiers(idType, name);
+            Integer port = null;
+            if (objectNode.hasNonNull("port")) {
+                if (objectNode.get("port").isNumber()) {
+                    port = objectNode.get("port").asInt();
+                } else if (!objectNode.get("port").asText().isBlank()) {
+                    try {
+                        port = Integer.parseInt(objectNode.get("port").asText().trim());
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+            return new Identifiers(idType, name, port);
         }
-        return new Identifiers(IdType.IP4_ADDRESS, null);
+        return new Identifiers(IdType.IP4_ADDRESS, null, null);
     }
 }

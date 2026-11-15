@@ -42,14 +42,14 @@ public class DemoData {
                     new LabEntity("host", "Proxmox host", EntityType.HARDWARE, "Virtualization host",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "Runs virtual machines and containers.",
                         10, List.of("Admin LAN", "Storage"), List.of("switch", "vlan-servers"),
-                        List.of(new Identifiers(IdType.IP4_ADDRESS, "192.168.10.10")),
+                        List.of(new Identifiers(IdType.IP4_ADDRESS, "192.168.10.10", 8006)),
                         List.of()),
                     new LabEntity("home-assistant", "Home Assistant", EntityType.SERVICE, "Home automation",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "Smart home control plane.",
                         20, List.of("IoT devices", "Admin LAN"), List.of("host", "vlan-iot"),
                         List.of(
-                            new Identifiers(IdType.IP4_ADDRESS, "192.168.20.20"),
-                            new Identifiers(IdType.MDNS, "homeassistant.local")
+                            new Identifiers(IdType.IP4_ADDRESS, "192.168.20.20", 8123),
+                            new Identifiers(IdType.MDNS, "homeassistant.local", 8123)
                         ),
                         List.of()),
                     new LabEntity("nas", "4-bay NAS", EntityType.HARDWARE, "Storage",
