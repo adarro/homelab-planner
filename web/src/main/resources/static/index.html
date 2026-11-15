@@ -121,7 +121,13 @@
         <label class="form-field">VLAN ID<input name="vlan" type="number" min="1" max="4094" placeholder="1–4094"></label>
         <label class="form-field span-two">Required network access <span class="optional">comma separated</span><input name="requiredNetworkAccess" maxlength="500" placeholder="e.g. DNS, Admin LAN"></label>
         <label class="form-field span-two">Description<textarea name="description" rows="2" maxlength="500" placeholder="What does it do?"></textarea></label>
-        <label class="form-field span-two">Pricing links <span class="optional">comma separated URLs</span><input name="pricingLinks" maxlength="1000" placeholder="e.g. https://example.com/product, https://shop.example.com/item"></label>
+        <div class="form-field span-two pricing-links-field">
+          <div class="field-header-row">
+            <span>Pricing links <span class="optional">store, price, and URL to compare</span></span>
+            <button class="button button-quiet button-sm" type="button" id="add-pricing-link-btn"><span class="plus">+</span> Add pricing link</button>
+          </div>
+          <div id="pricing-links-container" class="pricing-links-list"></div>
+        </div>
         <fieldset class="form-field span-two relationship-field"><legend>Connected to <span class="optional">choose related entities</span></legend><div id="relationship-options" class="relationship-options"></div></fieldset>
       </div>
       <div class="dialog-actions"><button class="button button-quiet close-dialog" type="button">Cancel</button><button class="button button-primary" type="submit" id="save-button">Save entity</button></div>

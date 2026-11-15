@@ -18,6 +18,78 @@ function node(tag, className, text) {
   return element;
 }
 
+function formatPrice(price) {
+  if (price == null || price === "") return null;
+  const num = Number(price);
+  if (isNaN(num)) return null;
+  return `$${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function createPricingBadge(link) {
+  const a = node("a", "pricing-badge", "");
+  a.href = link.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+
+  const priceFormatted = formatPrice(link.price);
+  const title = link.title?.trim();
+
+  if (title && priceFormatted) {
+    a.append(node("span", "badge-title", title), node("span", "badge-price", priceFormatted));
+    a.title = `${title}: ${priceFormatted} (${link.url})`;
+  } else if (title) {
+    a.append(node("span", "badge-title", title));
+    a.title = `${title} (${link.url})`;
+  } else if (priceFormatted) {
+    a.append(node("span", "badge-price", priceFormatted));
+    a.title = `${priceFormatted} (${link.url})`;
+  } else {
+    let label = "🔗";
+    try {
+      label = new URL(link.url).hostname.replace(/^www\./, "");
+    } catch (_) {}
+    a.append(node("span", "badge-title", label));
+    a.title = link.url;
+  }
+
+  a.append(node("span", "badge-arrow", "↗"));
+  return a;
+}
+
+function renderPricingLinkRow(link = { title: "", price: null, url: "" }) {
+  const row = node("div", "pricing-link-row");
+
+  const titleInput = document.createElement("input");
+  titleInput.type = "text";
+  titleInput.className = "pricing-input-title";
+  titleInput.placeholder = "Store (e.g. Amazon, NewEgg)";
+  titleInput.maxLength = 80;
+  titleInput.value = link.title || "";
+
+  const priceInput = document.createElement("input");
+  priceInput.type = "number";
+  priceInput.step = "0.01";
+  priceInput.min = "0";
+  priceInput.className = "pricing-input-price";
+  priceInput.placeholder = "Price ($)";
+  priceInput.value = link.price != null ? link.price : "";
+
+  const urlInput = document.createElement("input");
+  urlInput.type = "url";
+  urlInput.className = "pricing-input-url";
+  urlInput.placeholder = "https://...";
+  urlInput.maxLength = 1000;
+  urlInput.value = link.url || "";
+
+  const removeBtn = node("button", "icon-button danger", "×");
+  removeBtn.type = "button";
+  removeBtn.setAttribute("aria-label", "Remove pricing link");
+  removeBtn.addEventListener("click", () => row.remove());
+
+  row.append(titleInput, priceInput, urlInput, removeBtn);
+  return row;
+}
+
 async function request(path, options = {}) {
   const response = await fetch(path, {
     ...options,
@@ -84,15 +156,11 @@ function renderOverview() {
       text.append(node("b", "", item.name), node("small", "", item.role));
       row.append(text);
       if (item.pricingLinks?.length) {
-        item.pricingLinks.forEach((url) => {
-          const link = node("a", "purchase-link-url", "");
-          link.href = url;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "🔗";
-          link.title = url;
-          row.append(link);
+        const linksGroup = node("div", "purchase-links-group");
+        item.pricingLinks.forEach((link) => {
+          linksGroup.append(createPricingBadge(link));
         });
+        row.append(linksGroup);
       }
       purchaseList.append(row);
     });
@@ -228,7 +296,8 @@ function renderInventory() {
   const type = $("#type-filter").value;
   const acquisition = $("#state-filter").value;
   const filtered = state.entities.filter((item) => {
-    const searchable = [item.name, item.role, item.description, item.ipAddress, ...item.requiredNetworkAccess].join(" ").toLowerCase();
+    const pricingSearch = (item.pricingLinks || []).map((l) => `${l.title || ""} ${l.price != null ? l.price : ""} ${l.url || ""}`).join(" ");
+    const searchable = [item.name, item.role, item.description, item.ipAddress, ...item.requiredNetworkAccess, pricingSearch].join(" ").toLowerCase();
     return (!search || searchable.includes(search)) && (!type || item.type === type) && (!acquisition || item.acquisitionState === acquisition);
   });
   container.replaceChildren();
@@ -254,14 +323,8 @@ function renderInventory() {
     stateCell.append(node("span", `state-pill${item.acquisitionState === "TO_PURCHASE" ? " to-purchase" : ""}`, item.acquisitionState === "OWNED" ? "Owned" : "To purchase"));
     const pricingCell = node("div", "pricing-cell");
     if (item.pricingLinks?.length) {
-      item.pricingLinks.forEach((url) => {
-        const link = node("a", "pricing-link", "");
-        link.href = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "🔗";
-        link.title = url;
-        pricingCell.append(link);
+      item.pricingLinks.forEach((link) => {
+        pricingCell.append(createPricingBadge(link));
       });
     }
     const actions = node("div", "row-actions");
@@ -343,7 +406,13 @@ function openDialog(entity = null) {
     form.elements.vlan.value = entity.vlan ?? "";
     form.elements.requiredNetworkAccess.value = entity.requiredNetworkAccess.join(", ");
     form.elements.description.value = entity.description;
-    form.elements.pricingLinks.value = entity.pricingLinks?.join(", ") || "";
+  }
+  const pricingContainer = $("#pricing-links-container");
+  pricingContainer.replaceChildren();
+  if (entity?.pricingLinks?.length) {
+    entity.pricingLinks.forEach((link) => {
+      pricingContainer.append(renderPricingLinkRow(link));
+    });
   }
   const options = $("#relationship-options");
   options.replaceChildren();
@@ -379,6 +448,18 @@ $("#entity-form").addEventListener("submit", async (event) => {
   const form = event.currentTarget;
   const data = new FormData(form);
   const id = data.get("id");
+  const pricingLinks = $$(".pricing-link-row", form).map((row) => {
+    const title = $(".pricing-input-title", row).value.trim();
+    const priceVal = $(".pricing-input-price", row).value.trim();
+    const url = $(".pricing-input-url", row).value.trim();
+    if (!url) return null;
+    return {
+      url,
+      title: title || null,
+      price: priceVal !== "" && !isNaN(Number(priceVal)) ? Number(priceVal) : null
+    };
+  }).filter(Boolean);
+
   const payload = {
     name: data.get("name"),
     type: data.get("type"),
@@ -389,7 +470,7 @@ $("#entity-form").addEventListener("submit", async (event) => {
     vlan: data.get("vlan") ? Number(data.get("vlan")) : null,
     requiredNetworkAccess: data.get("requiredNetworkAccess").split(",").map((value) => value.trim()).filter(Boolean),
     linksTo: $$('input[name="linksTo"]:checked', form).map((input) => input.value),
-    pricingLinks: data.get("pricingLinks")?.split(",").map((value) => value.trim()).filter(Boolean) || []
+    pricingLinks: pricingLinks
   };
   try {
     await request(id ? `/api/entities/${encodeURIComponent(id)}` : "/api/entities", {
@@ -402,6 +483,10 @@ $("#entity-form").addEventListener("submit", async (event) => {
   } catch (error) {
     notify(`Could not save entity: ${error.message}`, true);
   }
+});
+
+$("#add-pricing-link-btn").addEventListener("click", () => {
+  $("#pricing-links-container").append(renderPricingLinkRow());
 });
 
 $$("[data-add]").forEach((button) => button.addEventListener("click", () => openDialog()));

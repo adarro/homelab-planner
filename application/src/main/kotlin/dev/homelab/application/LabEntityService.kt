@@ -3,6 +3,7 @@ package dev.homelab.application
 import dev.homelab.domain.LabEntity
 import dev.homelab.domain.LabEntityInput
 import dev.homelab.domain.LabEntityRepository
+import java.math.BigDecimal
 
 class LabEntityService(private val repository: LabEntityRepository) {
     fun list(): List<LabEntity> = repository.findAll()
@@ -46,13 +47,23 @@ class LabEntityService(private val repository: LabEntityRepository) {
         ipAddress = input.ipAddress?.trim()?.takeIf(String::isNotEmpty),
         requiredNetworkAccess = input.requiredNetworkAccess.map(String::trim).filter(String::isNotEmpty).distinct(),
         linksTo = input.linksTo.distinct(),
-        pricingLinks = input.pricingLinks.map(String::trim).filter(String::isNotEmpty).distinct()
+        pricingLinks = input.pricingLinks
+            .map { link ->
+                link.copy(
+                    url = link.url.trim(),
+                    title = link.title?.trim()?.takeIf(String::isNotEmpty),
+                    price = link.price
+                )
+            }
+            .filter { it.url.isNotEmpty() }
+            .distinct()
     )
 
     private fun validate(input: LabEntityInput, currentId: String? = null) {
         require(input.name.isNotBlank()) { "Name is required." }
         require(input.role.isNotBlank()) { "Role is required." }
         require(input.vlan == null || input.vlan in 1..4094) { "VLAN must be between 1 and 4094." }
+        require(input.pricingLinks.all { link -> val price = link.price; price == null || price >= BigDecimal.ZERO }) { "Price cannot be negative." }
         require(input.linksTo.none { it == currentId }) { "An entity cannot be linked to itself." }
         val existingIds = repository.findAll().mapTo(mutableSetOf()) { it.id }
         require(input.linksTo.all(existingIds::contains)) { "Links must reference existing entities." }

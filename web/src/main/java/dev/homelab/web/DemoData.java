@@ -5,10 +5,12 @@ import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityRepository;
+import dev.homelab.domain.PricingLink;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Configuration
@@ -39,7 +41,11 @@ public class DemoData {
                     new LabEntity("nas", "4-bay NAS", EntityType.HARDWARE, "Storage",
                         AcquisitionState.TO_PURCHASE, "Shared storage and backup target.",
                         null, 30, List.of("Server VLAN", "Backup"), List.of("vlan-storage"),
-                        List.of("https://example.com/4-bay-nas")),
+                        List.of(
+                            new PricingLink("https://www.amazon.com/dp/B08NAS4BAY", "Amazon", new BigDecimal("399.99")),
+                            new PricingLink("https://www.newegg.com/p/N82E168NAS4BAY", "NewEgg", new BigDecimal("389.99")),
+                            new PricingLink("https://www.microcenter.com/product/600000/nas-4bay", "MicroCenter", new BigDecimal("379.99"))
+                        )),
                     new LabEntity("adguard", "AdGuard Home", EntityType.SOFTWARE, "DNS filtering",
                         AcquisitionState.OWNED, "Local DNS and network-wide ad blocking.",
                         "192.168.10.53", 10, List.of("DNS", "All VLANs"), List.of("host", "switch", "vlan-servers"), List.of()),

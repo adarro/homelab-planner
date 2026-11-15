@@ -5,6 +5,8 @@ import dev.homelab.domain.EntityType
 import dev.homelab.domain.LabEntity
 import dev.homelab.domain.LabEntityInput
 import dev.homelab.domain.LabEntityRepository
+import dev.homelab.domain.PricingLink
+import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -35,10 +37,26 @@ class LabEntityServiceTest {
     @Test
     fun `create normalizes pricing links`() {
         val entityWithLinks = service.create(input.copy(
-            pricingLinks = listOf(" https://example.com/nas ", "https://shop.example.com/item", "  ")
+            pricingLinks = listOf(
+                PricingLink(" https://example.com/nas ", " Amazon ", BigDecimal("399.99")),
+                PricingLink("https://shop.example.com/item", "  ", null),
+                PricingLink("  ", "Invalid Link", BigDecimal("10.00"))
+            )
         ))
 
-        assertEquals(listOf("https://example.com/nas", "https://shop.example.com/item"), entityWithLinks.pricingLinks)
+        assertEquals(listOf(
+            PricingLink("https://example.com/nas", "Amazon", BigDecimal("399.99")),
+            PricingLink("https://shop.example.com/item", null, null)
+        ), entityWithLinks.pricingLinks)
+    }
+
+    @Test
+    fun `create rejects negative price in pricing links`() {
+        assertFailsWith<IllegalArgumentException> {
+            service.create(input.copy(
+                pricingLinks = listOf(PricingLink("https://example.com", "Store", BigDecimal("-10.00")))
+            ))
+        }
     }
 
     @Test

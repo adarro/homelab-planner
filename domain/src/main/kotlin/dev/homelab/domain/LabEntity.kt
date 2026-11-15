@@ -1,5 +1,6 @@
 package dev.homelab.domain
 
+import java.math.BigDecimal
 import java.util.UUID
 
 enum class EntityType {
@@ -14,6 +15,12 @@ enum class AcquisitionState {
     TO_PURCHASE
 }
 
+data class PricingLink(
+    val url: String = "",
+    val title: String? = null,
+    val price: BigDecimal? = null
+)
+
 data class LabEntity(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
@@ -25,7 +32,7 @@ data class LabEntity(
     val vlan: Int? = null,
     val requiredNetworkAccess: List<String> = emptyList(),
     val linksTo: List<String> = emptyList(),
-    val pricingLinks: List<String> = emptyList()
+    val pricingLinks: List<PricingLink> = emptyList()
 )
 
 data class LabEntityInput(
@@ -38,5 +45,5 @@ data class LabEntityInput(
     val vlan: Int? = null,
     val requiredNetworkAccess: List<String> = emptyList(),
     val linksTo: List<String> = emptyList(),
-    val pricingLinks: List<String> = emptyList()
+    val pricingLinks: List<PricingLink> = emptyList()
 )
