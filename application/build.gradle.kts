@@ -1,9 +1,5 @@
 plugins {
-    kotlin("jvm")
-}
-
-kotlin {
-    jvmToolchain(21)
+    id("homelab.kotlin-conventions")
 }
 
 dependencies {

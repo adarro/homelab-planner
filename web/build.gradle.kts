@@ -1,27 +1,15 @@
 plugins {
-    java
-    id("org.springframework.boot")
-    id("io.spring.dependency-management")
-}
-
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
-    }
+    id("homelab.spring-boot-conventions")
 }
 
 dependencies {
     implementation(project(":domain"))
     implementation(project(":application"))
     implementation(project(":persistence"))
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-jdbc")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
-    implementation("org.springframework.boot:spring-boot-starter-actuator")
-    runtimeOnly("com.h2database:h2")
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-}
-
-tasks.bootJar {
-    archiveFileName.set("homelab-planner.jar")
+    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.jackson.module.kotlin)
+    implementation(libs.spring.boot.starter.actuator)
+    runtimeOnly(libs.h2)
+    testImplementation(libs.spring.boot.starter.test)
 }
