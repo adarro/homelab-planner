@@ -11,6 +11,48 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const entityType = (type) => entityTypes.find((item) => item.value === type) || entityTypes[1];
 
+const elements = {
+  toast: $("#toast"),
+  pageCrumb: $("#page-crumb"),
+  statTotal: $("#stat-total"),
+  statOwned: $("#stat-owned"),
+  statPurchase: $("#stat-purchase"),
+  statVlans: $("#stat-vlans"),
+  inventoryCount: $("#inventory-count"),
+  topologyCount: $("#topology-count"),
+  purchaseList: $("#purchase-list"),
+  purchaseCount: $("#purchase-count"),
+  miniTopology: $("#mini-topology"),
+  overviewSegments: $("#overview-segments"),
+  topologyCanvas: $("#topology-canvas"),
+  connections: $("#connections"),
+  topologyLayers: $("#topology-layers"),
+  emptyTopology: $("#empty-topology"),
+  inventoryList: $("#inventory-list"),
+  searchInput: $("#search-input"),
+  typeFilter: $("#type-filter"),
+  stateFilter: $("#state-filter"),
+  resultsCount: $("#results-count"),
+  emptyInventory: $("#empty-inventory"),
+  networkSummaryCount: $("#network-summary-count"),
+  vlanGrid: $("#vlan-grid"),
+  accessList: $("#access-list"),
+  entityDialog: $("#entity-dialog"),
+  entityForm: $("#entity-form"),
+  dialogTitle: $("#dialog-title"),
+  dialogEyebrow: $("#dialog-eyebrow"),
+  saveButton: $("#save-button"),
+  pricingLinksContainer: $("#pricing-links-container"),
+  relationshipOptions: $("#relationship-options"),
+  addPricingLinkBtn: $("#add-pricing-link-btn"),
+  viewPanels: $$(".view-panel"),
+  navLinks: $$(".nav-link"),
+  addButtons: $$("[data-add]"),
+  viewButtons: $$("[data-view]"),
+  goButtons: $$("[data-go]"),
+  closeDialogButtons: $$(".close-dialog")
+};
+
 function node(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -103,12 +145,11 @@ async function request(path, options = {}) {
 }
 
 function notify(message, error = false) {
-  const toast = $("#toast");
-  toast.textContent = message;
-  toast.classList.toggle("error", error);
-  toast.classList.add("visible");
+  elements.toast.textContent = message;
+  elements.toast.classList.toggle("error", error);
+  elements.toast.classList.add("visible");
   clearTimeout(state.toastTimer);
-  state.toastTimer = setTimeout(() => toast.classList.remove("visible"), 3200);
+  state.toastTimer = setTimeout(() => elements.toast.classList.remove("visible"), 3200);
 }
 
 async function refresh() {
@@ -122,19 +163,19 @@ async function refresh() {
 
 function setView(view) {
   state.view = view;
-  $$(".view-panel").forEach((panel) => { panel.hidden = panel.id !== `view-${view}`; });
-  $$(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.view === view));
-  $("#page-crumb").textContent = ({ overview: "Overview", topology: "Topology", inventory: "Inventory", network: "Network & VLANs" })[view];
+  elements.viewPanels.forEach((panel) => { panel.hidden = panel.id !== `view-${view}`; });
+  elements.navLinks.forEach((link) => link.classList.toggle("active", link.dataset.view === view));
+  elements.pageCrumb.textContent = ({ overview: "Overview", topology: "Topology", inventory: "Inventory", network: "Network & VLANs" })[view];
   if (view === "topology") requestAnimationFrame(drawConnections);
 }
 
 function render() {
-  $("#stat-total").textContent = String(state.entities.length);
-  $("#stat-owned").textContent = String(state.entities.filter((item) => item.type === "HARDWARE" && item.acquisitionState === "OWNED").length);
-  $("#stat-purchase").textContent = String(state.entities.filter((item) => item.acquisitionState === "TO_PURCHASE").length);
-  $("#stat-vlans").textContent = String(new Set(state.entities.filter((item) => item.vlan != null).map((item) => item.vlan)).size);
-  $("#inventory-count").textContent = String(state.entities.length);
-  $("#topology-count").textContent = String(state.entities.filter((item) => item.linksTo.length > 0).length);
+  elements.statTotal.textContent = String(state.entities.length);
+  elements.statOwned.textContent = String(state.entities.filter((item) => item.type === "HARDWARE" && item.acquisitionState === "OWNED").length);
+  elements.statPurchase.textContent = String(state.entities.filter((item) => item.acquisitionState === "TO_PURCHASE").length);
+  elements.statVlans.textContent = String(new Set(state.entities.filter((item) => item.vlan != null).map((item) => item.vlan)).size);
+  elements.inventoryCount.textContent = String(state.entities.length);
+  elements.topologyCount.textContent = String(state.entities.filter((item) => item.linksTo.length > 0).length);
   renderOverview();
   renderTopology();
   renderInventory();
@@ -142,12 +183,11 @@ function render() {
 }
 
 function renderOverview() {
-  const purchaseList = $("#purchase-list");
-  purchaseList.replaceChildren();
+  elements.purchaseList.replaceChildren();
   const purchases = state.entities.filter((item) => item.acquisitionState === "TO_PURCHASE");
-  $("#purchase-count").textContent = String(purchases.length);
+  elements.purchaseCount.textContent = String(purchases.length);
   if (!purchases.length) {
-    purchaseList.append(node("p", "muted-empty", "Your purchase list is clear."));
+    elements.purchaseList.append(node("p", "muted-empty", "Your purchase list is clear."));
   } else {
     purchases.slice(0, 4).forEach((item) => {
       const row = node("div", "purchase-item");
@@ -162,13 +202,12 @@ function renderOverview() {
         });
         row.append(linksGroup);
       }
-      purchaseList.append(row);
+      elements.purchaseList.append(row);
     });
   }
 
   const byType = new Map(layerOrder.map((type) => [type, state.entities.filter((item) => item.type === type)]));
-  const mini = $("#mini-topology");
-  mini.replaceChildren();
+  elements.miniTopology.replaceChildren();
   layerOrder.forEach((type, index) => {
     const group = node("div", "mini-layer");
     group.append(node("span", "mini-layer-label", layerNames[type]));
@@ -180,10 +219,10 @@ function renderOverview() {
     });
     if (!stack.childElementCount) stack.append(node("span", `mini-node ${type.toLowerCase()}`, "·"));
     group.append(stack);
-    mini.append(group);
-    if (index < layerOrder.length - 1) mini.append(node("span", "mini-arrow", "→"));
+    elements.miniTopology.append(group);
+    if (index < layerOrder.length - 1) elements.miniTopology.append(node("span", "mini-arrow", "→"));
   });
-  renderSegmentStrip($("#overview-segments"));
+  renderSegmentStrip(elements.overviewSegments);
 }
 
 function getVlanGroups() {
@@ -223,12 +262,10 @@ function renderSegmentStrip(container) {
 }
 
 function renderTopology() {
-  const container = $("#topology-layers");
-  const empty = $("#empty-topology");
-  container.replaceChildren();
-  empty.hidden = state.entities.length > 0;
+  elements.topologyLayers.replaceChildren();
+  elements.emptyTopology.hidden = state.entities.length > 0;
   if (!state.entities.length) {
-    $("#connections").replaceChildren();
+    elements.connections.replaceChildren();
     return;
   }
 
@@ -256,15 +293,15 @@ function renderTopology() {
       nodes.append(card);
     });
     layer.append(heading, nodes);
-    container.append(layer);
+    elements.topologyLayers.append(layer);
   });
   requestAnimationFrame(drawConnections);
 }
 
 function drawConnections() {
   if (state.view !== "topology") return;
-  const canvas = $("#topology-canvas");
-  const svg = $("#connections");
+  const canvas = elements.topologyCanvas;
+  const svg = elements.connections;
   svg.replaceChildren();
   const bounds = canvas.getBoundingClientRect();
   svg.setAttribute("width", String(canvas.clientWidth));
@@ -291,22 +328,21 @@ function drawConnections() {
 }
 
 function renderInventory() {
-  const container = $("#inventory-list");
-  const search = $("#search-input").value.trim().toLowerCase();
-  const type = $("#type-filter").value;
-  const acquisition = $("#state-filter").value;
+  const search = elements.searchInput.value.trim().toLowerCase();
+  const type = elements.typeFilter.value;
+  const acquisition = elements.stateFilter.value;
   const filtered = state.entities.filter((item) => {
     const pricingSearch = (item.pricingLinks || []).map((l) => `${l.title || ""} ${l.price != null ? l.price : ""} ${l.url || ""}`).join(" ");
     const searchable = [item.name, item.role, item.description, item.ipAddress, ...item.requiredNetworkAccess, pricingSearch].join(" ").toLowerCase();
     return (!search || searchable.includes(search)) && (!type || item.type === type) && (!acquisition || item.acquisitionState === acquisition);
   });
-  container.replaceChildren();
-  $("#results-count").textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
-  $("#empty-inventory").hidden = state.entities.length > 0;
+  elements.inventoryList.replaceChildren();
+  elements.resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+  elements.emptyInventory.hidden = state.entities.length > 0;
   if (state.entities.length && !filtered.length) {
     const noMatches = node("div", "empty-state panel");
     noMatches.append(node("h3", "", "No matching entities"), node("p", "", "Try changing the search or filters."));
-    container.append(noMatches);
+    elements.inventoryList.append(noMatches);
   }
   filtered.forEach((item) => {
     const row = node("article", "inventory-row");
@@ -338,7 +374,7 @@ function renderInventory() {
     remove.addEventListener("click", () => deleteEntity(item));
     actions.append(edit, remove);
     row.append(identity, role, typeCell, network, stateCell, pricingCell, actions);
-    container.append(row);
+    elements.inventoryList.append(row);
   });
 }
 
@@ -350,11 +386,10 @@ function rowCell(label, value) {
 
 function renderNetwork() {
   const groups = getVlanGroups();
-  $("#network-summary-count").textContent = String(groups.filter(([key]) => key !== "unassigned").length);
-  const container = $("#vlan-grid");
-  container.replaceChildren();
+  elements.networkSummaryCount.textContent = String(groups.filter(([key]) => key !== "unassigned").length);
+  elements.vlanGrid.replaceChildren();
   if (!groups.length) {
-    container.append(node("div", "empty-state panel", "No entities added yet."));
+    elements.vlanGrid.append(node("div", "empty-state panel", "No entities added yet."));
   }
   groups.forEach(([vlan, entities]) => {
     const card = node("article", "vlan-card");
@@ -369,7 +404,7 @@ function renderNetwork() {
       if (item.ipAddress) members.append(node("span", "vlan-entity ip", item.ipAddress));
     });
     card.append(head, members);
-    container.append(card);
+    elements.vlanGrid.append(card);
   });
 
   const access = new Map();
@@ -377,26 +412,25 @@ function renderNetwork() {
     if (!access.has(requirement)) access.set(requirement, []);
     access.get(requirement).push(item.name);
   }));
-  const accessList = $("#access-list");
-  accessList.replaceChildren();
+  elements.accessList.replaceChildren();
   if (!access.size) {
-    accessList.append(node("p", "muted-empty", "No network access requirements specified."));
+    elements.accessList.append(node("p", "muted-empty", "No network access requirements specified."));
   } else {
     [...access.entries()].sort(([a], [b]) => a.localeCompare(b)).forEach(([requirement, names]) => {
       const row = node("div", "access-row");
       row.append(node("b", "", requirement), node("span", "", names.join(", ")));
-      accessList.append(row);
+      elements.accessList.append(row);
     });
   }
 }
 
 function openDialog(entity = null) {
-  const form = $("#entity-form");
+  const form = elements.entityForm;
   form.reset();
   form.elements.id.value = entity?.id || "";
-  $("#dialog-title").textContent = entity ? "Edit entity" : "Add entity";
-  $("#dialog-eyebrow").textContent = entity ? "UPDATE COMPONENT" : "NEW COMPONENT";
-  $("#save-button").textContent = entity ? "Save changes" : "Save entity";
+  elements.dialogTitle.textContent = entity ? "Edit entity" : "Add entity";
+  elements.dialogEyebrow.textContent = entity ? "UPDATE COMPONENT" : "NEW COMPONENT";
+  elements.saveButton.textContent = entity ? "Save changes" : "Save entity";
   if (entity) {
     form.elements.name.value = entity.name;
     form.elements.type.value = entity.type;
@@ -407,17 +441,15 @@ function openDialog(entity = null) {
     form.elements.requiredNetworkAccess.value = entity.requiredNetworkAccess.join(", ");
     form.elements.description.value = entity.description;
   }
-  const pricingContainer = $("#pricing-links-container");
-  pricingContainer.replaceChildren();
+  elements.pricingLinksContainer.replaceChildren();
   if (entity?.pricingLinks?.length) {
     entity.pricingLinks.forEach((link) => {
-      pricingContainer.append(renderPricingLinkRow(link));
+      elements.pricingLinksContainer.append(renderPricingLinkRow(link));
     });
   }
-  const options = $("#relationship-options");
-  options.replaceChildren();
+  elements.relationshipOptions.replaceChildren();
   const others = state.entities.filter((item) => item.id !== entity?.id).sort((a, b) => a.name.localeCompare(b.name));
-  if (!others.length) options.append(node("span", "no-relationships", "Add other entities first to create links."));
+  if (!others.length) elements.relationshipOptions.append(node("span", "no-relationships", "Add other entities first to create links."));
   others.forEach((item) => {
     const label = node("label", "relationship-choice");
     const checkbox = document.createElement("input");
@@ -426,9 +458,9 @@ function openDialog(entity = null) {
     checkbox.value = item.id;
     checkbox.checked = entity?.linksTo.includes(item.id) || false;
     label.append(checkbox, document.createTextNode(`${item.name} · ${entityType(item.type).label}`));
-    options.append(label);
+    elements.relationshipOptions.append(label);
   });
-  $("#entity-dialog").showModal();
+  elements.entityDialog.showModal();
   form.elements.name.focus();
 }
 
@@ -443,7 +475,7 @@ async function deleteEntity(entity) {
   }
 }
 
-$("#entity-form").addEventListener("submit", async (event) => {
+elements.entityForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const data = new FormData(form);
@@ -477,7 +509,7 @@ $("#entity-form").addEventListener("submit", async (event) => {
       method: id ? "PUT" : "POST",
       body: JSON.stringify(payload)
     });
-    $("#entity-dialog").close();
+    elements.entityDialog.close();
     await refresh();
     notify(id ? "Entity updated." : "Entity added.");
   } catch (error) {
@@ -485,21 +517,21 @@ $("#entity-form").addEventListener("submit", async (event) => {
   }
 });
 
-$("#add-pricing-link-btn").addEventListener("click", () => {
-  $("#pricing-links-container").append(renderPricingLinkRow());
+elements.addPricingLinkBtn.addEventListener("click", () => {
+  elements.pricingLinksContainer.append(renderPricingLinkRow());
 });
 
-$$("[data-add]").forEach((button) => button.addEventListener("click", () => openDialog()));
-$$("[data-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
-$$("[data-go]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.go)));
-$$(".close-dialog").forEach((button) => button.addEventListener("click", () => $("#entity-dialog").close()));
-$("#search-input").addEventListener("input", renderInventory);
-$("#type-filter").addEventListener("change", renderInventory);
-$("#state-filter").addEventListener("change", renderInventory);
-$("#topology-canvas").addEventListener("scroll", drawConnections);
+elements.addButtons.forEach((button) => button.addEventListener("click", () => openDialog()));
+elements.viewButtons.forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
+elements.goButtons.forEach((button) => button.addEventListener("click", () => setView(button.dataset.go)));
+elements.closeDialogButtons.forEach((button) => button.addEventListener("click", () => elements.entityDialog.close()));
+elements.searchInput.addEventListener("input", renderInventory);
+elements.typeFilter.addEventListener("change", renderInventory);
+elements.stateFilter.addEventListener("change", renderInventory);
+elements.topologyCanvas.addEventListener("scroll", drawConnections);
 window.addEventListener("resize", () => requestAnimationFrame(drawConnections));
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && $("#entity-dialog").open) $("#entity-dialog").close();
+  if (event.key === "Escape" && elements.entityDialog.open) elements.entityDialog.close();
 });
 
 refresh();
