@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Homelab Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Homelab Planner home">
+        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span>homelab<span class="brand-light">.studio</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <button class="workspace-picker" type="button"><span class="workspace-icon">⌂</span><span><b>My homelab</b><small>Personal environment</small></span><span class="chevron">⌄</span></button>
+      <div class="sidebar-label">PLAN</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-link" data-view="topology"><span class="nav-icon">⌘</span>Topology<span class="nav-count" id="topology-count">0</span></button>
+        <button class="nav-link" data-view="inventory"><span class="nav-icon">▤</span>Inventory<span class="nav-count" id="inventory-count">0</span></button>
+        <button class="nav-link" data-view="network"><span class="nav-icon">⌁</span>Network & VLANs</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><span class="status-dot"></span><span><b>Local workspace</b><small>Saved on this machine</small></span></div>
+        <div class="sidebar-footer">HOMELAB PLANNER <span>v0.1</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>My homelab</span><span class="crumb-sep">/</span><b id="page-crumb">Overview</b></div>
+        <div class="topbar-actions"><span class="save-state"><i></i> All changes saved</span><button class="avatar" aria-label="Local user">G</button></div>
+      </header>
+      <div class="page-wrap">
+        <section class="view-panel" id="view-overview">
+          <div class="page-heading heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>YOUR DIGITAL BASECAMP</div><h1>Homelab overview</h1><p class="page-subtitle">A clear view of what runs your home network.</p></div>
+            <button class="button button-primary" data-add><span class="plus">+</span> Add entity</button>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card"><div class="stat-label">TOTAL ENTITIES <span class="stat-symbol">◈</span></div><div class="stat-value" id="stat-total">—</div><div class="stat-note">Across your homelab</div></article>
+            <article class="stat-card"><div class="stat-label">HARDWARE OWNED <span class="stat-symbol green">▣</span></div><div class="stat-value" id="stat-owned">—</div><div class="stat-note">Ready to rack & run</div></article>
+            <article class="stat-card"><div class="stat-label">TO PURCHASE <span class="stat-symbol amber">◷</span></div><div class="stat-value" id="stat-purchase">—</div><div class="stat-note">On your shopping list</div></article>
+            <article class="stat-card"><div class="stat-label">NETWORK SEGMENTS <span class="stat-symbol blue">⌁</span></div><div class="stat-value" id="stat-vlans">—</div><div class="stat-note">Configured VLANs</div></article>
+          </div>
+          <div class="overview-grid">
+            <article class="panel topology-preview">
+              <div class="panel-heading"><div><div class="eyebrow small-eyebrow">AT A GLANCE</div><h2>Topology map</h2></div><button class="text-button" data-go="topology">Open map <span>↗</span></button></div>
+              <div class="mini-topology" id="mini-topology"></div>
+            </article>
+            <article class="panel purchase-panel">
+              <div class="panel-heading"><div><div class="eyebrow small-eyebrow">NEXT UP</div><h2>To purchase</h2></div><span class="count-pill" id="purchase-count">0</span></div>
+              <div id="purchase-list" class="purchase-list"></div>
+              <button class="text-button purchase-link" data-go="inventory">View inventory <span>→</span></button>
+            </article>
+          </div>
+          <article class="panel segment-panel">
+            <div class="panel-heading"><div><div class="eyebrow small-eyebrow">NETWORK OVERVIEW</div><h2>Segments & VLANs</h2></div><button class="text-button" data-go="network">Manage network <span>↗</span></button></div>
+            <div class="segment-strip" id="overview-segments"></div>
+          </article>
+        </section>
+
+        <section class="view-panel" id="view-topology" hidden>
+          <div class="page-heading heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>RELATIONSHIPS & LAYERS</div><h1>Topology</h1><p class="page-subtitle">See how your network, hardware, software, and services connect.</p></div>
+            <button class="button button-primary" data-add><span class="plus">+</span> Add entity</button>
+          </div>
+          <div class="topology-toolbar"><div class="legend"><span><i class="legend-dot network"></i>Network</span><span><i class="legend-dot hardware"></i>Hardware</span><span><i class="legend-dot software"></i>Software</span><span><i class="legend-dot service"></i>Service</span></div><span class="hint-text">Select an entity to edit its details and connections</span></div>
+          <div class="topology-canvas panel" id="topology-canvas">
+            <svg class="connection-layer" id="connections" aria-hidden="true"></svg>
+            <div class="topology-layers" id="topology-layers"></div>
+            <div id="empty-topology" class="empty-state" hidden><div class="empty-icon">⌘</div><h3>Your topology starts here</h3><p>Add a device or service to begin mapping your lab.</p><button class="button button-primary" data-add>Add first entity</button></div>
+          </div>
+        </section>
+
+        <section class="view-panel" id="view-inventory" hidden>
+          <div class="page-heading heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>YOUR HOMELAB CATALOG</div><h1>Inventory</h1><p class="page-subtitle">Keep track of every device, tool, and service.</p></div>
+            <button class="button button-primary" data-add><span class="plus">+</span> Add entity</button>
+          </div>
+          <div class="inventory-toolbar panel">
+            <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search entities..." aria-label="Search entities"></label>
+            <div class="filter-group"><label for="type-filter">Type</label><select id="type-filter"><option value="">All types</option><option value="HARDWARE">Hardware</option><option value="SOFTWARE">Software</option><option value="SERVICE">Service</option><option value="NETWORK">Network</option></select></div>
+            <div class="filter-group"><label for="state-filter">Acquisition</label><select id="state-filter"><option value="">All states</option><option value="OWNED">Owned</option><option value="TO_PURCHASE">To purchase</option></select></div>
+            <span class="results-count" id="results-count"></span>
+          </div>
+          <div class="inventory-list" id="inventory-list"></div>
+          <div id="empty-inventory" class="empty-state panel" hidden><div class="empty-icon">▤</div><h3>Nothing here yet</h3><p>Add your first entity to start planning.</p><button class="button button-primary" data-add>Add first entity</button></div>
+        </section>
+
+        <section class="view-panel" id="view-network" hidden>
+          <div class="page-heading heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>SEGMENTATION & ACCESS</div><h1>Network & VLANs</h1><p class="page-subtitle">Understand what lives on each network and what it needs to reach.</p></div>
+            <button class="button button-primary" data-add><span class="plus">+</span> Add network</button>
+          </div>
+          <div class="network-intro panel"><div class="network-icon">⌁</div><div><h2>Your network at a glance</h2><p>VLANs are collected from your entities. Edit an entity to change its VLAN ID, IP address, or required network access.</p></div><div class="network-summary"><b id="network-summary-count">0</b><span>segments</span></div></div>
+          <div class="vlan-grid" id="vlan-grid"></div>
+          <article class="panel access-panel"><div class="panel-heading"><div><div class="eyebrow small-eyebrow">ACCESS REQUIREMENTS</div><h2>What needs to talk?</h2></div></div><div id="access-list" class="access-list"></div></article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="entity-dialog" class="entity-dialog">
+    <form id="entity-form">
+      <div class="dialog-heading"><div><div class="eyebrow small-eyebrow" id="dialog-eyebrow">NEW COMPONENT</div><h2 id="dialog-title">Add entity</h2></div><button class="icon-button close-dialog" type="button" aria-label="Close dialog">×</button></div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label class="form-field span-two">Name <span class="required">*</span><input name="name" required maxlength="80" placeholder="e.g. Proxmox host"></label>
+        <label class="form-field">Type <span class="required">*</span><select name="type" required><option value="HARDWARE">Hardware</option><option value="SOFTWARE">Software</option><option value="SERVICE">Service</option><option value="NETWORK">Network / VLAN</option></select></label>
+        <label class="form-field">Acquisition <span class="required">*</span><select name="acquisitionState" required><option value="OWNED">Owned</option><option value="TO_PURCHASE">To purchase</option></select></label>
+        <label class="form-field span-two">Role <span class="required">*</span><input name="role" required maxlength="80" placeholder="e.g. Virtualization host"></label>
+        <label class="form-field">IP address<input name="ipAddress" maxlength="64" placeholder="e.g. 192.168.10.10"></label>
+        <label class="form-field">VLAN ID<input name="vlan" type="number" min="1" max="4094" placeholder="1–4094"></label>
+        <label class="form-field span-two">Required network access <span class="optional">comma separated</span><input name="requiredNetworkAccess" maxlength="500" placeholder="e.g. DNS, Admin LAN"></label>
+        <label class="form-field span-two">Description<textarea name="description" rows="2" maxlength="500" placeholder="What does it do?"></textarea></label>
+        <fieldset class="form-field span-two relationship-field"><legend>Connected to <span class="optional">choose related entities</span></legend><div id="relationship-options" class="relationship-options"></div></fieldset>
+      </div>
+      <div class="dialog-actions"><button class="button button-quiet close-dialog" type="button">Cancel</button><button class="button button-primary" type="submit" id="save-button">Save entity</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

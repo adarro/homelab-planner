@@ -1,0 +1,5 @@
+.gradle/
+**/build/
+homelab-data.mv.db
+homelab-data.trace.db
+

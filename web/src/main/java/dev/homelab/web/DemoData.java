@@ -1,0 +1,57 @@
+package dev.homelab.web;
+
+import dev.homelab.application.LabEntityService;
+import dev.homelab.domain.AcquisitionState;
+import dev.homelab.domain.EntityType;
+import dev.homelab.domain.LabEntity;
+import dev.homelab.domain.LabEntityRepository;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
+
+@Configuration
+public class DemoData {
+    @Bean
+    public LabEntityService labEntityService(LabEntityRepository repository) {
+        return new LabEntityService(repository);
+    }
+
+    @Bean
+    public ApplicationRunner seedDemoData(LabEntityRepository repository) {
+        return args -> {
+            if (repository.findAll().isEmpty()) {
+                List.of(
+                    new LabEntity("gateway", "OPNsense router", EntityType.HARDWARE, "Gateway & firewall",
+                        AcquisitionState.OWNED, "Routes between trusted, server, and IoT networks.",
+                        "192.168.1.1", 1, List.of("Internet", "Inter-VLAN routing"), List.of("vlan-admin")),
+                    new LabEntity("switch", "Managed switch", EntityType.HARDWARE, "Core switch",
+                        AcquisitionState.OWNED, "Trunk uplink with tagged VLANs.",
+                        "192.168.1.2", 1, List.of("VLAN trunk"),
+                        List.of("gateway", "vlan-admin", "vlan-servers", "vlan-iot", "vlan-storage")),
+                    new LabEntity("host", "Proxmox host", EntityType.HARDWARE, "Virtualization host",
+                        AcquisitionState.OWNED, "Runs virtual machines and containers.",
+                        "192.168.10.10", 10, List.of("Admin LAN", "Storage"), List.of("switch", "vlan-servers")),
+                    new LabEntity("home-assistant", "Home Assistant", EntityType.SERVICE, "Home automation",
+                        AcquisitionState.OWNED, "Smart home control plane.",
+                        "192.168.20.20", 20, List.of("IoT devices", "Admin LAN"), List.of("host", "vlan-iot")),
+                    new LabEntity("nas", "4-bay NAS", EntityType.HARDWARE, "Storage",
+                        AcquisitionState.TO_PURCHASE, "Shared storage and backup target.",
+                        null, 30, List.of("Server VLAN", "Backup"), List.of("vlan-storage")),
+                    new LabEntity("adguard", "AdGuard Home", EntityType.SOFTWARE, "DNS filtering",
+                        AcquisitionState.OWNED, "Local DNS and network-wide ad blocking.",
+                        "192.168.10.53", 10, List.of("DNS", "All VLANs"), List.of("host", "switch", "vlan-servers")),
+                    new LabEntity("vlan-admin", "Management", EntityType.NETWORK, "VLAN 1",
+                        AcquisitionState.OWNED, "Trusted management and admin devices.", null, 1, List.of(), List.of()),
+                    new LabEntity("vlan-servers", "Servers", EntityType.NETWORK, "VLAN 10",
+                        AcquisitionState.OWNED, "Hosts and internal services.", null, 10, List.of(), List.of()),
+                    new LabEntity("vlan-iot", "IoT", EntityType.NETWORK, "VLAN 20",
+                        AcquisitionState.OWNED, "Smart home devices and automation.", null, 20, List.of(), List.of()),
+                    new LabEntity("vlan-storage", "Storage", EntityType.NETWORK, "VLAN 30",
+                        AcquisitionState.OWNED, "NAS and backup traffic.", null, 30, List.of(), List.of())
+                ).forEach(repository::save);
+            }
+        };
+    }
+}

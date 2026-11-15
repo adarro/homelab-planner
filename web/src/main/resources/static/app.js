@@ -1,0 +1,395 @@
+const entityTypes = [
+  { value: "NETWORK", label: "Network", icon: "⌁" },
+  { value: "HARDWARE", label: "Hardware", icon: "▣" },
+  { value: "SOFTWARE", label: "Software", icon: "▧" },
+  { value: "SERVICE", label: "Service", icon: "◉" }
+];
+const layerOrder = ["NETWORK", "HARDWARE", "SOFTWARE", "SERVICE"];
+const layerNames = { NETWORK: "Network", HARDWARE: "Hardware", SOFTWARE: "Software", SERVICE: "Service" };
+const state = { entities: [], view: "overview", toastTimer: null };
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const entityType = (type) => entityTypes.find((item) => item.value === type) || entityTypes[1];
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...options.headers }
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.message || `Request failed (${response.status}).`);
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+function notify(message, error = false) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.toggle("error", error);
+  toast.classList.add("visible");
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => toast.classList.remove("visible"), 3200);
+}
+
+async function refresh() {
+  try {
+    state.entities = await request("/api/entities");
+    render();
+  } catch (error) {
+    notify(`Could not load your homelab: ${error.message}`, true);
+  }
+}
+
+function setView(view) {
+  state.view = view;
+  $$(".view-panel").forEach((panel) => { panel.hidden = panel.id !== `view-${view}`; });
+  $$(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.view === view));
+  $("#page-crumb").textContent = ({ overview: "Overview", topology: "Topology", inventory: "Inventory", network: "Network & VLANs" })[view];
+  if (view === "topology") requestAnimationFrame(drawConnections);
+}
+
+function render() {
+  $("#stat-total").textContent = String(state.entities.length);
+  $("#stat-owned").textContent = String(state.entities.filter((item) => item.type === "HARDWARE" && item.acquisitionState === "OWNED").length);
+  $("#stat-purchase").textContent = String(state.entities.filter((item) => item.acquisitionState === "TO_PURCHASE").length);
+  $("#stat-vlans").textContent = String(new Set(state.entities.filter((item) => item.vlan != null).map((item) => item.vlan)).size);
+  $("#inventory-count").textContent = String(state.entities.length);
+  $("#topology-count").textContent = String(state.entities.filter((item) => item.linksTo.length > 0).length);
+  renderOverview();
+  renderTopology();
+  renderInventory();
+  renderNetwork();
+}
+
+function renderOverview() {
+  const purchaseList = $("#purchase-list");
+  purchaseList.replaceChildren();
+  const purchases = state.entities.filter((item) => item.acquisitionState === "TO_PURCHASE");
+  $("#purchase-count").textContent = String(purchases.length);
+  if (!purchases.length) {
+    purchaseList.append(node("p", "muted-empty", "Your purchase list is clear."));
+  } else {
+    purchases.slice(0, 4).forEach((item) => {
+      const row = node("div", "purchase-item");
+      row.append(node("span", "purchase-icon", entityType(item.type).icon));
+      const text = node("div");
+      text.append(node("b", "", item.name), node("small", "", item.role));
+      row.append(text);
+      purchaseList.append(row);
+    });
+  }
+
+  const byType = new Map(layerOrder.map((type) => [type, state.entities.filter((item) => item.type === type)]));
+  const mini = $("#mini-topology");
+  mini.replaceChildren();
+  layerOrder.forEach((type, index) => {
+    const group = node("div", "mini-layer");
+    group.append(node("span", "mini-layer-label", layerNames[type]));
+    const stack = node("div", "mini-stack");
+    (byType.get(type) || []).slice(0, 2).forEach((item) => {
+      const icon = node("span", `mini-node ${type.toLowerCase()}`, entityType(type).icon);
+      icon.title = item.name;
+      stack.append(icon);
+    });
+    if (!stack.childElementCount) stack.append(node("span", `mini-node ${type.toLowerCase()}`, "·"));
+    group.append(stack);
+    mini.append(group);
+    if (index < layerOrder.length - 1) mini.append(node("span", "mini-arrow", "→"));
+  });
+  renderSegmentStrip($("#overview-segments"));
+}
+
+function getVlanGroups() {
+  const groups = new Map();
+  state.entities.forEach((item) => {
+    const key = item.vlan == null ? "unassigned" : String(item.vlan);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  });
+  return [...groups.entries()].sort(([a], [b]) => {
+    if (a === "unassigned") return 1;
+    if (b === "unassigned") return -1;
+    return Number(a) - Number(b);
+  });
+}
+
+function vlanTitle(entities) {
+  const network = entities.find((item) => item.type === "NETWORK");
+  return network?.name || entities.find((item) => item.type !== "NETWORK")?.role || "Unassigned";
+}
+
+function renderSegmentStrip(container) {
+  container.replaceChildren();
+  const groups = getVlanGroups().filter(([key]) => key !== "unassigned");
+  if (!groups.length) {
+    container.append(node("p", "muted-empty", "No VLANs configured yet."));
+    return;
+  }
+  groups.forEach(([vlan, entities]) => {
+    const chip = node("div", "segment-chip");
+    chip.append(node("span", "segment-glyph", "⌁"));
+    const text = node("div");
+    text.append(node("b", "", vlanTitle(entities)), node("small", "", `VLAN ${vlan} · ${entities.length} ${entities.length === 1 ? "entity" : "entities"}`));
+    chip.append(text);
+    container.append(chip);
+  });
+}
+
+function renderTopology() {
+  const container = $("#topology-layers");
+  const empty = $("#empty-topology");
+  container.replaceChildren();
+  empty.hidden = state.entities.length > 0;
+  if (!state.entities.length) {
+    $("#connections").replaceChildren();
+    return;
+  }
+
+  layerOrder.forEach((type) => {
+    const items = state.entities.filter((item) => item.type === type);
+    if (!items.length) return;
+    const layer = node("section", "topology-layer");
+    const heading = node("div", "layer-heading");
+    const headingText = node("b");
+    headingText.append(node("i", type.toLowerCase()), document.createTextNode(layerNames[type]));
+    heading.append(headingText);
+    const nodes = node("div", "layer-nodes");
+    items.forEach((item) => {
+      const card = node("button", `entity-node type-${type.toLowerCase()}`);
+      card.type = "button";
+      card.dataset.entityId = item.id;
+      card.setAttribute("aria-label", `Edit ${item.name}`);
+      card.append(node("span", "entity-glyph", entityType(type).icon), node("strong", "", item.name), node("small", "", item.role));
+      const meta = node("span", "node-meta");
+      if (item.vlan != null) meta.append(node("span", "", `VLAN ${item.vlan}`));
+      if (item.acquisitionState === "TO_PURCHASE") meta.append(node("span", "purchase-tag", "TO BUY"));
+      if (item.ipAddress) meta.append(node("span", "", item.ipAddress));
+      if (meta.childElementCount) card.append(meta);
+      card.addEventListener("click", () => openDialog(item));
+      nodes.append(card);
+    });
+    layer.append(heading, nodes);
+    container.append(layer);
+  });
+  requestAnimationFrame(drawConnections);
+}
+
+function drawConnections() {
+  if (state.view !== "topology") return;
+  const canvas = $("#topology-canvas");
+  const svg = $("#connections");
+  svg.replaceChildren();
+  const bounds = canvas.getBoundingClientRect();
+  svg.setAttribute("width", String(canvas.clientWidth));
+  svg.setAttribute("height", String(canvas.scrollHeight));
+  state.entities.forEach((source) => {
+    source.linksTo.forEach((targetId) => {
+      const sourceNode = $(`[data-entity-id="${CSS.escape(source.id)}"]`, canvas);
+      const targetNode = $(`[data-entity-id="${CSS.escape(targetId)}"]`, canvas);
+      if (!sourceNode || !targetNode) return;
+      const from = sourceNode.getBoundingClientRect();
+      const to = targetNode.getBoundingClientRect();
+      const x1 = from.left + from.width / 2 - bounds.left + canvas.scrollLeft;
+      const y1 = from.top + from.height / 2 - bounds.top + canvas.scrollTop;
+      const x2 = to.left + to.width / 2 - bounds.left + canvas.scrollLeft;
+      const y2 = to.top + to.height / 2 - bounds.top + canvas.scrollTop;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      const bend = Math.max(28, Math.abs(y2 - y1) * .45);
+      const direction = y2 >= y1 ? 1 : -1;
+      path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${y1 + bend * direction}, ${x2} ${y2 - bend * direction}, ${x2} ${y2}`);
+      path.setAttribute("class", "connection-path");
+      svg.append(path);
+    });
+  });
+}
+
+function renderInventory() {
+  const container = $("#inventory-list");
+  const search = $("#search-input").value.trim().toLowerCase();
+  const type = $("#type-filter").value;
+  const acquisition = $("#state-filter").value;
+  const filtered = state.entities.filter((item) => {
+    const searchable = [item.name, item.role, item.description, item.ipAddress, ...item.requiredNetworkAccess].join(" ").toLowerCase();
+    return (!search || searchable.includes(search)) && (!type || item.type === type) && (!acquisition || item.acquisitionState === acquisition);
+  });
+  container.replaceChildren();
+  $("#results-count").textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+  $("#empty-inventory").hidden = state.entities.length > 0;
+  if (state.entities.length && !filtered.length) {
+    const noMatches = node("div", "empty-state panel");
+    noMatches.append(node("h3", "", "No matching entities"), node("p", "", "Try changing the search or filters."));
+    container.append(noMatches);
+  }
+  filtered.forEach((item) => {
+    const row = node("article", "inventory-row");
+    const identity = node("div", "inventory-entity");
+    identity.append(node("span", `inventory-glyph type-${item.type.toLowerCase()}`, entityType(item.type).icon));
+    const title = node("div");
+    title.append(node("b", "", item.name), node("small", "", item.description || item.role));
+    identity.append(title);
+    const role = rowCell("ROLE", item.role);
+    const typeCell = rowCell("TYPE", entityType(item.type).label);
+    const network = rowCell("NETWORK", item.vlan == null ? "Not assigned" : `VLAN ${item.vlan}`);
+    const stateCell = node("div");
+    stateCell.append(node("span", "row-label", "STATE"));
+    stateCell.append(node("span", `state-pill${item.acquisitionState === "TO_PURCHASE" ? " to-purchase" : ""}`, item.acquisitionState === "OWNED" ? "Owned" : "To purchase"));
+    const actions = node("div", "row-actions");
+    const edit = node("button", "icon-button", "✎");
+    edit.type = "button";
+    edit.setAttribute("aria-label", `Edit ${item.name}`);
+    edit.addEventListener("click", () => openDialog(item));
+    const remove = node("button", "icon-button danger", "×");
+    remove.type = "button";
+    remove.setAttribute("aria-label", `Delete ${item.name}`);
+    remove.addEventListener("click", () => deleteEntity(item));
+    actions.append(edit, remove);
+    row.append(identity, role, typeCell, network, stateCell, actions);
+    container.append(row);
+  });
+}
+
+function rowCell(label, value) {
+  const cell = node("div");
+  cell.append(node("span", "row-label", label), node("span", "row-value", value));
+  return cell;
+}
+
+function renderNetwork() {
+  const groups = getVlanGroups();
+  $("#network-summary-count").textContent = String(groups.filter(([key]) => key !== "unassigned").length);
+  const container = $("#vlan-grid");
+  container.replaceChildren();
+  if (!groups.length) {
+    container.append(node("div", "empty-state panel", "No entities added yet."));
+  }
+  groups.forEach(([vlan, entities]) => {
+    const card = node("article", "vlan-card");
+    const head = node("div", "vlan-card-head");
+    const badge = node("span", "vlan-badge", vlan === "unassigned" ? "—" : vlan);
+    const title = node("div", "vlan-title");
+    title.append(node("b", "", vlanTitle(entities)), node("small", "", vlan === "unassigned" ? "NO VLAN ASSIGNED" : `802.1Q · VLAN ${vlan}`));
+    head.append(badge, title, node("span", "vlan-count", `${entities.length} entities`));
+    const members = node("div", "vlan-entities");
+    entities.forEach((item) => {
+      members.append(node("span", "vlan-entity", item.name));
+      if (item.ipAddress) members.append(node("span", "vlan-entity ip", item.ipAddress));
+    });
+    card.append(head, members);
+    container.append(card);
+  });
+
+  const access = new Map();
+  state.entities.forEach((item) => item.requiredNetworkAccess.forEach((requirement) => {
+    if (!access.has(requirement)) access.set(requirement, []);
+    access.get(requirement).push(item.name);
+  }));
+  const accessList = $("#access-list");
+  accessList.replaceChildren();
+  if (!access.size) {
+    accessList.append(node("p", "muted-empty", "No network access requirements specified."));
+  } else {
+    [...access.entries()].sort(([a], [b]) => a.localeCompare(b)).forEach(([requirement, names]) => {
+      const row = node("div", "access-row");
+      row.append(node("b", "", requirement), node("span", "", names.join(", ")));
+      accessList.append(row);
+    });
+  }
+}
+
+function openDialog(entity = null) {
+  const form = $("#entity-form");
+  form.reset();
+  form.elements.id.value = entity?.id || "";
+  $("#dialog-title").textContent = entity ? "Edit entity" : "Add entity";
+  $("#dialog-eyebrow").textContent = entity ? "UPDATE COMPONENT" : "NEW COMPONENT";
+  $("#save-button").textContent = entity ? "Save changes" : "Save entity";
+  if (entity) {
+    form.elements.name.value = entity.name;
+    form.elements.type.value = entity.type;
+    form.elements.acquisitionState.value = entity.acquisitionState;
+    form.elements.role.value = entity.role;
+    form.elements.ipAddress.value = entity.ipAddress || "";
+    form.elements.vlan.value = entity.vlan ?? "";
+    form.elements.requiredNetworkAccess.value = entity.requiredNetworkAccess.join(", ");
+    form.elements.description.value = entity.description;
+  }
+  const options = $("#relationship-options");
+  options.replaceChildren();
+  const others = state.entities.filter((item) => item.id !== entity?.id).sort((a, b) => a.name.localeCompare(b.name));
+  if (!others.length) options.append(node("span", "no-relationships", "Add other entities first to create links."));
+  others.forEach((item) => {
+    const label = node("label", "relationship-choice");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = "linksTo";
+    checkbox.value = item.id;
+    checkbox.checked = entity?.linksTo.includes(item.id) || false;
+    label.append(checkbox, document.createTextNode(`${item.name} · ${entityType(item.type).label}`));
+    options.append(label);
+  });
+  $("#entity-dialog").showModal();
+  form.elements.name.focus();
+}
+
+async function deleteEntity(entity) {
+  if (!confirm(`Delete "${entity.name}"? Any links to this entity will also be removed.`)) return;
+  try {
+    await request(`/api/entities/${encodeURIComponent(entity.id)}`, { method: "DELETE" });
+    await refresh();
+    notify(`${entity.name} deleted.`);
+  } catch (error) {
+    notify(`Could not delete entity: ${error.message}`, true);
+  }
+}
+
+$("#entity-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const id = data.get("id");
+  const payload = {
+    name: data.get("name"),
+    type: data.get("type"),
+    role: data.get("role"),
+    acquisitionState: data.get("acquisitionState"),
+    description: data.get("description"),
+    ipAddress: data.get("ipAddress") || null,
+    vlan: data.get("vlan") ? Number(data.get("vlan")) : null,
+    requiredNetworkAccess: data.get("requiredNetworkAccess").split(",").map((value) => value.trim()).filter(Boolean),
+    linksTo: $$('input[name="linksTo"]:checked', form).map((input) => input.value)
+  };
+  try {
+    await request(id ? `/api/entities/${encodeURIComponent(id)}` : "/api/entities", {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(payload)
+    });
+    $("#entity-dialog").close();
+    await refresh();
+    notify(id ? "Entity updated." : "Entity added.");
+  } catch (error) {
+    notify(`Could not save entity: ${error.message}`, true);
+  }
+});
+
+$$("[data-add]").forEach((button) => button.addEventListener("click", () => openDialog()));
+$$("[data-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
+$$("[data-go]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.go)));
+$$(".close-dialog").forEach((button) => button.addEventListener("click", () => $("#entity-dialog").close()));
+$("#search-input").addEventListener("input", renderInventory);
+$("#type-filter").addEventListener("change", renderInventory);
+$("#state-filter").addEventListener("change", renderInventory);
+$("#topology-canvas").addEventListener("scroll", drawConnections);
+window.addEventListener("resize", () => requestAnimationFrame(drawConnections));
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && $("#entity-dialog").open) $("#entity-dialog").close();
+});
+
+refresh();

@@ -1,0 +1,61 @@
+package dev.homelab.application
+
+import dev.homelab.domain.LabEntity
+import dev.homelab.domain.LabEntityInput
+import dev.homelab.domain.LabEntityRepository
+
+class LabEntityService(private val repository: LabEntityRepository) {
+    fun list(): List<LabEntity> = repository.findAll()
+
+    fun get(id: String): LabEntity =
+        repository.findById(id) ?: throw EntityNotFoundException("No homelab entity exists with id '$id'.")
+
+    fun create(input: LabEntityInput): LabEntity {
+        val normalized = normalize(input)
+        validate(normalized)
+        return repository.save(LabEntity(name = normalized.name, type = normalized.type,
+            role = normalized.role, acquisitionState = normalized.acquisitionState,
+            description = normalized.description, ipAddress = normalized.ipAddress,
+            vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
+            linksTo = normalized.linksTo))
+    }
+
+    fun update(id: String, input: LabEntityInput): LabEntity {
+        get(id)
+        val normalized = normalize(input)
+        validate(normalized, currentId = id)
+        return repository.save(LabEntity(id = id, name = normalized.name, type = normalized.type,
+            role = normalized.role, acquisitionState = normalized.acquisitionState,
+            description = normalized.description, ipAddress = normalized.ipAddress,
+            vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
+            linksTo = normalized.linksTo))
+    }
+
+    fun delete(id: String) {
+        get(id)
+        repository.findAll()
+            .filter { id in it.linksTo }
+            .forEach { repository.save(it.copy(linksTo = it.linksTo.filterNot { target -> target == id })) }
+        repository.deleteById(id)
+    }
+
+    private fun normalize(input: LabEntityInput): LabEntityInput = input.copy(
+        name = input.name.trim(),
+        role = input.role.trim(),
+        description = input.description.trim(),
+        ipAddress = input.ipAddress?.trim()?.takeIf(String::isNotEmpty),
+        requiredNetworkAccess = input.requiredNetworkAccess.map(String::trim).filter(String::isNotEmpty).distinct(),
+        linksTo = input.linksTo.distinct()
+    )
+
+    private fun validate(input: LabEntityInput, currentId: String? = null) {
+        require(input.name.isNotBlank()) { "Name is required." }
+        require(input.role.isNotBlank()) { "Role is required." }
+        require(input.vlan == null || input.vlan in 1..4094) { "VLAN must be between 1 and 4094." }
+        require(input.linksTo.none { it == currentId }) { "An entity cannot be linked to itself." }
+        val existingIds = repository.findAll().mapTo(mutableSetOf()) { it.id }
+        require(input.linksTo.all(existingIds::contains)) { "Links must reference existing entities." }
+    }
+}
+
+class EntityNotFoundException(message: String) : RuntimeException(message)
