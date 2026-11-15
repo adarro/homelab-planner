@@ -2,6 +2,7 @@ package dev.homelab.application
 
 import dev.homelab.domain.AcquisitionState
 import dev.homelab.domain.EntityType
+import dev.homelab.domain.ImplementationState
 import dev.homelab.domain.LabEntity
 import dev.homelab.domain.LabEntityInput
 import dev.homelab.domain.LabEntityRepository
@@ -20,6 +21,7 @@ class LabEntityServiceTest {
         type = EntityType.HARDWARE,
         role = " Storage ",
         acquisitionState = AcquisitionState.TO_PURCHASE,
+        implementationState = ImplementationState.NOT_IMPLEMENTED,
         vlan = 30,
         requiredNetworkAccess = listOf(" LAN ", "LAN")
     )
@@ -30,8 +32,18 @@ class LabEntityServiceTest {
 
         assertEquals("NAS", entity.name)
         assertEquals("Storage", entity.role)
+        assertEquals(AcquisitionState.TO_PURCHASE, entity.acquisitionState)
+        assertEquals(ImplementationState.NOT_IMPLEMENTED, entity.implementationState)
         assertEquals(listOf("LAN"), entity.requiredNetworkAccess)
         assertEquals(30, entity.vlan)
+    }
+
+    @Test
+    fun `update preserves implementation state`() {
+        val entity = service.create(input)
+        val updated = service.update(entity.id, input.copy(implementationState = ImplementationState.IN_USE))
+
+        assertEquals(ImplementationState.IN_USE, updated.implementationState)
     }
 
     @Test

@@ -16,6 +16,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
         validate(normalized)
         return repository.save(LabEntity(name = normalized.name, type = normalized.type,
             role = normalized.role, acquisitionState = normalized.acquisitionState,
+            implementationState = normalized.implementationState,
             description = normalized.description, ipAddress = normalized.ipAddress,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
             linksTo = normalized.linksTo, pricingLinks = normalized.pricingLinks))
@@ -27,6 +28,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
         validate(normalized, currentId = id)
         return repository.save(LabEntity(id = id, name = normalized.name, type = normalized.type,
             role = normalized.role, acquisitionState = normalized.acquisitionState,
+            implementationState = normalized.implementationState,
             description = normalized.description, ipAddress = normalized.ipAddress,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
             linksTo = normalized.linksTo, pricingLinks = normalized.pricingLinks))

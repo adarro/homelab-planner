@@ -89,6 +89,7 @@
             <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search entities..." aria-label="Search entities"></label>
             <div class="filter-group"><label for="type-filter">Type</label><select id="type-filter"><option value="">All types</option><option value="HARDWARE">Hardware</option><option value="SOFTWARE">Software</option><option value="SERVICE">Service</option><option value="NETWORK">Network</option></select></div>
             <div class="filter-group"><label for="state-filter">Acquisition</label><select id="state-filter"><option value="">All states</option><option value="OWNED">Owned</option><option value="TO_PURCHASE">To purchase</option></select></div>
+            <div class="filter-group"><label for="impl-filter">Implementation</label><select id="impl-filter"><option value="">All implementation states</option><option value="NOT_IMPLEMENTED">Not implemented</option><option value="IN_USE">In use</option><option value="RETIRED">Retired</option></select></div>
             <span class="results-count" id="results-count"></span>
           </div>
           <div class="inventory-list" id="inventory-list"></div>
@@ -116,7 +117,8 @@
         <label class="form-field span-two">Name <span class="required">*</span><input name="name" required maxlength="80" placeholder="e.g. Proxmox host"></label>
         <label class="form-field">Type <span class="required">*</span><select name="type" required><option value="HARDWARE">Hardware</option><option value="SOFTWARE">Software</option><option value="SERVICE">Service</option><option value="NETWORK">Network / VLAN</option></select></label>
         <label class="form-field">Acquisition <span class="required">*</span><select name="acquisitionState" required><option value="OWNED">Owned</option><option value="TO_PURCHASE">To purchase</option></select></label>
-        <label class="form-field span-two">Role <span class="required">*</span><input name="role" required maxlength="80" placeholder="e.g. Virtualization host"></label>
+        <label class="form-field">Implementation <span class="required">*</span><select name="implementationState" required><option value="NOT_IMPLEMENTED">Not implemented</option><option value="IN_USE">In use</option><option value="RETIRED">Retired</option></select></label>
+        <label class="form-field">Role <span class="required">*</span><input name="role" required maxlength="80" placeholder="e.g. Virtualization host"></label>
         <label class="form-field">IP address<input name="ipAddress" maxlength="64" placeholder="e.g. 192.168.10.10"></label>
         <label class="form-field">VLAN ID<input name="vlan" type="number" min="1" max="4094" placeholder="1–4094"></label>
         <label class="form-field span-two">Required network access <span class="optional">comma separated</span><input name="requiredNetworkAccess" maxlength="500" placeholder="e.g. DNS, Admin LAN"></label>

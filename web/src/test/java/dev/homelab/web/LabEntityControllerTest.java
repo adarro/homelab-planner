@@ -3,6 +3,7 @@ package dev.homelab.web;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
+import dev.homelab.domain.ImplementationState;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityInput;
 import dev.homelab.domain.PricingLink;
@@ -36,6 +37,7 @@ public class LabEntityControllerTest {
             EntityType.HARDWARE,
             "Storage",
             AcquisitionState.TO_PURCHASE,
+            ImplementationState.IN_USE,
             "A test server with multiple pricing links",
             null,
             30,
@@ -54,6 +56,7 @@ public class LabEntityControllerTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.id").isNotEmpty())
             .andExpect(jsonPath("$.name").value("Test NAS Server"))
+            .andExpect(jsonPath("$.implementationState").value("IN_USE"))
             .andExpect(jsonPath("$.pricingLinks").isArray())
             .andExpect(jsonPath("$.pricingLinks.length()").value(3))
             .andExpect(jsonPath("$.pricingLinks[0].title").value("Amazon"))
@@ -83,6 +86,7 @@ public class LabEntityControllerTest {
             EntityType.HARDWARE,
             "Storage",
             AcquisitionState.TO_PURCHASE,
+            ImplementationState.NOT_IMPLEMENTED,
             "",
             null,
             null,
@@ -99,6 +103,7 @@ public class LabEntityControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(input)))
             .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.implementationState").value("NOT_IMPLEMENTED"))
             .andExpect(jsonPath("$.pricingLinks.length()").value(3))
             .andExpect(jsonPath("$.pricingLinks[0].url").value("https://example.com/no-title-no-price"))
             .andExpect(jsonPath("$.pricingLinks[1].title").value("AliExpress"))

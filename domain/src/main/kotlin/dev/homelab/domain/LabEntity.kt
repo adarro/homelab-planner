@@ -3,6 +3,24 @@ package dev.homelab.domain
 import java.math.BigDecimal
 import java.util.UUID
 
+enum class ImplementationState {
+    /**
+     * This entity is not yet implemented.
+     * This should be the default state of not yet acquired and purchased but not yet set up Entities.
+     */
+    NOT_IMPLEMENTED,
+
+    /**
+     * entity is currently in production
+     */
+    IN_USE,
+
+    /**
+     * entity is no longer used
+     */
+    RETIRED
+}
+
 enum class EntityType {
     HARDWARE,
     SOFTWARE,
@@ -27,6 +45,7 @@ data class LabEntity(
     val type: EntityType,
     val role: String,
     val acquisitionState: AcquisitionState,
+    val implementationState: ImplementationState = ImplementationState.NOT_IMPLEMENTED,
     val description: String = "",
     val ipAddress: String? = null,
     val vlan: Int? = null,
@@ -40,6 +59,7 @@ data class LabEntityInput(
     val type: EntityType,
     val role: String,
     val acquisitionState: AcquisitionState,
+    val implementationState: ImplementationState = ImplementationState.NOT_IMPLEMENTED,
     val description: String = "",
     val ipAddress: String? = null,
     val vlan: Int? = null,

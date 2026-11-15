@@ -32,6 +32,7 @@ const elements = {
   searchInput: $("#search-input"),
   typeFilter: $("#type-filter"),
   stateFilter: $("#state-filter"),
+  implFilter: $("#impl-filter"),
   resultsCount: $("#results-count"),
   emptyInventory: $("#empty-inventory"),
   networkSummaryCount: $("#network-summary-count"),
@@ -331,10 +332,14 @@ function renderInventory() {
   const search = elements.searchInput.value.trim().toLowerCase();
   const type = elements.typeFilter.value;
   const acquisition = elements.stateFilter.value;
+  const implementation = elements.implFilter ? elements.implFilter.value : "";
   const filtered = state.entities.filter((item) => {
     const pricingSearch = (item.pricingLinks || []).map((l) => `${l.title || ""} ${l.price != null ? l.price : ""} ${l.url || ""}`).join(" ");
-    const searchable = [item.name, item.role, item.description, item.ipAddress, ...item.requiredNetworkAccess, pricingSearch].join(" ").toLowerCase();
-    return (!search || searchable.includes(search)) && (!type || item.type === type) && (!acquisition || item.acquisitionState === acquisition);
+    const searchable = [item.name, item.role, item.description, item.ipAddress, item.implementationState || "", ...item.requiredNetworkAccess, pricingSearch].join(" ").toLowerCase();
+    return (!search || searchable.includes(search)) &&
+           (!type || item.type === type) &&
+           (!acquisition || item.acquisitionState === acquisition) &&
+           (!implementation || (item.implementationState || "NOT_IMPLEMENTED") === implementation);
   });
   elements.inventoryList.replaceChildren();
   elements.resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
@@ -356,7 +361,17 @@ function renderInventory() {
     const network = rowCell("NETWORK", item.vlan == null ? "Not assigned" : `VLAN ${item.vlan}`);
     const stateCell = node("div");
     stateCell.append(node("span", "row-label", "STATE"));
-    stateCell.append(node("span", `state-pill${item.acquisitionState === "TO_PURCHASE" ? " to-purchase" : ""}`, item.acquisitionState === "OWNED" ? "Owned" : "To purchase"));
+    const stateGroup = node("div", "state-cell-group");
+    stateGroup.append(node("span", `state-pill${item.acquisitionState === "TO_PURCHASE" ? " to-purchase" : ""}`, item.acquisitionState === "OWNED" ? "Owned" : "To purchase"));
+    const implState = item.implementationState || "NOT_IMPLEMENTED";
+    const implLabel = {
+      NOT_IMPLEMENTED: "Not implemented",
+      IN_USE: "In use",
+      RETIRED: "Retired"
+    }[implState] || implState;
+    const implClass = implState.toLowerCase().replace(/_/g, "-");
+    stateGroup.append(node("span", `state-pill ${implClass}`, implLabel));
+    stateCell.append(stateGroup);
     const pricingCell = node("div", "pricing-cell");
     if (item.pricingLinks?.length) {
       item.pricingLinks.forEach((link) => {
@@ -435,11 +450,14 @@ function openDialog(entity = null) {
     form.elements.name.value = entity.name;
     form.elements.type.value = entity.type;
     form.elements.acquisitionState.value = entity.acquisitionState;
+    form.elements.implementationState.value = entity.implementationState || "NOT_IMPLEMENTED";
     form.elements.role.value = entity.role;
     form.elements.ipAddress.value = entity.ipAddress || "";
     form.elements.vlan.value = entity.vlan ?? "";
     form.elements.requiredNetworkAccess.value = entity.requiredNetworkAccess.join(", ");
     form.elements.description.value = entity.description;
+  } else {
+    form.elements.implementationState.value = "NOT_IMPLEMENTED";
   }
   elements.pricingLinksContainer.replaceChildren();
   if (entity?.pricingLinks?.length) {
@@ -497,6 +515,7 @@ elements.entityForm.addEventListener("submit", async (event) => {
     type: data.get("type"),
     role: data.get("role"),
     acquisitionState: data.get("acquisitionState"),
+    implementationState: data.get("implementationState") || "NOT_IMPLEMENTED",
     description: data.get("description"),
     ipAddress: data.get("ipAddress") || null,
     vlan: data.get("vlan") ? Number(data.get("vlan")) : null,
@@ -528,6 +547,7 @@ elements.closeDialogButtons.forEach((button) => button.addEventListener("click",
 elements.searchInput.addEventListener("input", renderInventory);
 elements.typeFilter.addEventListener("change", renderInventory);
 elements.stateFilter.addEventListener("change", renderInventory);
+if (elements.implFilter) elements.implFilter.addEventListener("change", renderInventory);
 elements.topologyCanvas.addEventListener("scroll", drawConnections);
 window.addEventListener("resize", () => requestAnimationFrame(drawConnections));
 window.addEventListener("keydown", (event) => {
