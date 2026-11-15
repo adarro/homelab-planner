@@ -33,6 +33,15 @@ class LabEntityServiceTest {
     }
 
     @Test
+    fun `create normalizes pricing links`() {
+        val entityWithLinks = service.create(input.copy(
+            pricingLinks = listOf(" https://example.com/nas ", "https://shop.example.com/item", "  ")
+        ))
+
+        assertEquals(listOf("https://example.com/nas", "https://shop.example.com/item"), entityWithLinks.pricingLinks)
+    }
+
+    @Test
     fun `update rejects a missing relationship`() {
         assertFailsWith<IllegalArgumentException> {
             service.create(input.copy(linksTo = listOf("not-in-the-lab")))

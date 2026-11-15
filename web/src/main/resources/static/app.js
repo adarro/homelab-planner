@@ -83,6 +83,17 @@ function renderOverview() {
       const text = node("div");
       text.append(node("b", "", item.name), node("small", "", item.role));
       row.append(text);
+      if (item.pricingLinks?.length) {
+        item.pricingLinks.forEach((url) => {
+          const link = node("a", "purchase-link-url", "");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "🔗";
+          link.title = url;
+          row.append(link);
+        });
+      }
       purchaseList.append(row);
     });
   }
@@ -241,6 +252,18 @@ function renderInventory() {
     const stateCell = node("div");
     stateCell.append(node("span", "row-label", "STATE"));
     stateCell.append(node("span", `state-pill${item.acquisitionState === "TO_PURCHASE" ? " to-purchase" : ""}`, item.acquisitionState === "OWNED" ? "Owned" : "To purchase"));
+    const pricingCell = node("div", "pricing-cell");
+    if (item.pricingLinks?.length) {
+      item.pricingLinks.forEach((url) => {
+        const link = node("a", "pricing-link", "");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "🔗";
+        link.title = url;
+        pricingCell.append(link);
+      });
+    }
     const actions = node("div", "row-actions");
     const edit = node("button", "icon-button", "✎");
     edit.type = "button";
@@ -251,7 +274,7 @@ function renderInventory() {
     remove.setAttribute("aria-label", `Delete ${item.name}`);
     remove.addEventListener("click", () => deleteEntity(item));
     actions.append(edit, remove);
-    row.append(identity, role, typeCell, network, stateCell, actions);
+    row.append(identity, role, typeCell, network, stateCell, pricingCell, actions);
     container.append(row);
   });
 }
@@ -320,6 +343,7 @@ function openDialog(entity = null) {
     form.elements.vlan.value = entity.vlan ?? "";
     form.elements.requiredNetworkAccess.value = entity.requiredNetworkAccess.join(", ");
     form.elements.description.value = entity.description;
+    form.elements.pricingLinks.value = entity.pricingLinks?.join(", ") || "";
   }
   const options = $("#relationship-options");
   options.replaceChildren();
@@ -364,7 +388,8 @@ $("#entity-form").addEventListener("submit", async (event) => {
     ipAddress: data.get("ipAddress") || null,
     vlan: data.get("vlan") ? Number(data.get("vlan")) : null,
     requiredNetworkAccess: data.get("requiredNetworkAccess").split(",").map((value) => value.trim()).filter(Boolean),
-    linksTo: $$('input[name="linksTo"]:checked', form).map((input) => input.value)
+    linksTo: $$('input[name="linksTo"]:checked', form).map((input) => input.value),
+    pricingLinks: data.get("pricingLinks")?.split(",").map((value) => value.trim()).filter(Boolean) || []
   };
   try {
     await request(id ? `/api/entities/${encodeURIComponent(id)}` : "/api/entities", {

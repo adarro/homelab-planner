@@ -17,7 +17,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
             role = normalized.role, acquisitionState = normalized.acquisitionState,
             description = normalized.description, ipAddress = normalized.ipAddress,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
-            linksTo = normalized.linksTo))
+            linksTo = normalized.linksTo, pricingLinks = normalized.pricingLinks))
     }
 
     fun update(id: String, input: LabEntityInput): LabEntity {
@@ -28,7 +28,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
             role = normalized.role, acquisitionState = normalized.acquisitionState,
             description = normalized.description, ipAddress = normalized.ipAddress,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
-            linksTo = normalized.linksTo))
+            linksTo = normalized.linksTo, pricingLinks = normalized.pricingLinks))
     }
 
     fun delete(id: String) {
@@ -45,7 +45,8 @@ class LabEntityService(private val repository: LabEntityRepository) {
         description = input.description.trim(),
         ipAddress = input.ipAddress?.trim()?.takeIf(String::isNotEmpty),
         requiredNetworkAccess = input.requiredNetworkAccess.map(String::trim).filter(String::isNotEmpty).distinct(),
-        linksTo = input.linksTo.distinct()
+        linksTo = input.linksTo.distinct(),
+        pricingLinks = input.pricingLinks.map(String::trim).filter(String::isNotEmpty).distinct()
     )
 
     private fun validate(input: LabEntityInput, currentId: String? = null) {

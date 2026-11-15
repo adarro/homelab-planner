@@ -24,7 +24,8 @@ data class LabEntity(
     val ipAddress: String? = null,
     val vlan: Int? = null,
     val requiredNetworkAccess: List<String> = emptyList(),
-    val linksTo: List<String> = emptyList()
+    val linksTo: List<String> = emptyList(),
+    val pricingLinks: List<String> = emptyList()
 )
 
 data class LabEntityInput(
@@ -36,5 +37,6 @@ data class LabEntityInput(
     val ipAddress: String? = null,
     val vlan: Int? = null,
     val requiredNetworkAccess: List<String> = emptyList(),
-    val linksTo: List<String> = emptyList()
+    val linksTo: List<String> = emptyList(),
+    val pricingLinks: List<String> = emptyList()
 )
