@@ -1,0 +1,47 @@
+project:
+  scope_path: "."
+  loc: 48490
+  languages: [Kotlin, Java]
+  git: true
+  structure:
+    application: "Application module"
+    build-logic: "Gradle build logic"
+    domain: "Domain module"
+    persistence: "Persistence module"
+    web: "Web/UI module"
+    specs: "Project specifications and migration plan"
+  notes: "Five-module JVM application using Gradle; recon counted 47,239 Kotlin/Kotlin DSL lines and 1,251 Java lines."
+
+assessment:
+  change_type: rewrite
+  rationale: |
+    The user requests migration of the existing application to Quarkus, a framework change
+    for a multi-module JVM project. The exact source framework and migration details are
+    specified in the existing plan and must be confirmed by the implementation team.
+  transformations:
+    - fromStack: "Existing JVM application framework (to be confirmed from migration plan)"
+      fromStackVersion: unspecified
+      toStack: Quarkus
+      toStackVersion: "latest stable compatible with Gradle 9.9.1"
+  grouping_needed: false
+  deep_planning: undecided
+
+progress_sync:
+  run_id: bc66dcda-d38b-4ff1-a3c1-f02865859876
+  grouping_mode: none
+  execution_mode: undecided
+  plan_start_time: "2026-12-01T21:19:42Z"
+  plan_completed_time: pending
+  execution_start_time: pending
+  execution_completed_time: pending
+  validation_start_time: pending
+  validation_completed_time: pending
+  total_phases: 5
+  completed_phases: 0
+  total_modules: 5
+  completed_modules: 0
+  total_tasks: 8
+  completed_tasks: 0
+  total_commits: 16
+  build_verified: false
+  test_verified: false
