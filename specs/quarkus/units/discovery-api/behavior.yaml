@@ -1,0 +1,47 @@
+unit: discovery-api
+side_effects:
+  - source_loc: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt:55
+    effect: "Run mDNS only after the user confirms the selected interface scope; return findings, match evidence, network associations, and warnings without changing inventory."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt:117
+    effect: "Apply only the user's per-finding CREATE, UPDATE, IGNORE, or DEFER decision; updates merge observed identifiers and preserve existing fields unless explicitly selected."
+    must_preserve: true
+branches:
+  - source_loc: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt:56
+    condition: "scopeConfirmed is false, no method is selected, or methods contain anything other than the supported MDNS method."
+    behavior: "Reject the request with IllegalArgumentException."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt:64
+    condition: "The requested interface/address is unavailable or the interface does not support multicast."
+    behavior: "Reject selection or surface DiscoveryUnavailableException from the provider."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt:85
+    condition: "No mDNS records are observed."
+    behavior: "Return an empty finding list with a warning that absence of mDNS findings does not establish that no devices exist; include network-boundary/WSL guidance."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt:203
+    condition: "Observed identifiers match zero, one, or multiple inventory entities."
+    behavior: "Return NONE, SUGGESTED with evidence, or AMBIGUOUS; do not silently select among conflicting matches."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt:120
+    condition: "A user selects UPDATE and does not request name/VLAN replacement."
+    behavior: "Retain the existing name, VLAN, description, type, role, access, links, and pricing data; merge new identifiers."
+    must_preserve: true
+error_paths:
+  - source_loc: web/src/main/java/dev/homelab/web/ApiExceptionHandler.java:28
+    trigger: "Scope, method, or apply input is invalid."
+    outcome: "HTTP 400 with JSON body containing the exception message."
+    contract: "ApiError {message: string}"
+    must_preserve: true
+  - source_loc: web/src/main/java/dev/homelab/web/ApiExceptionHandler.java:33
+    trigger: "The selected interface or mDNS provider is unavailable."
+    outcome: "HTTP 503 with JSON body containing the exception message."
+    contract: "ApiError {message: string}"
+    must_preserve: true
+concurrency:
+  model: sync
+  tx_boundary:
+    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:43
+    scope: "The full /api/discovery/apply request, including every selected decision and all repository writes."
+    isolation: "Spring-managed JDBC transaction; exact database isolation is not explicitly configured."
+    must_preserve: true

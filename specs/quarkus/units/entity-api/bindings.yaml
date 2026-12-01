@@ -1,0 +1,39 @@
+unit: entity-api
+bindings:
+  - type: route-declaration
+    name: "@RestController + @RequestMapping(\"/api/entities\")"
+    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:19
+    target: "dev.homelab.web.LabEntityController"
+    must_appear_in_target: true
+    notes: "Replace Spring MVC with Quarkus REST/Jakarta REST while preserving the collection/item routes and HTTP statuses."
+  - type: route-declaration
+    name: "@GetMapping, @PostMapping, @PutMapping, @DeleteMapping"
+    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:28
+    target: "list, get, create, update, and delete resource methods"
+    must_appear_in_target: true
+    notes: "POST returns 201; DELETE returns 204; GET/PUT return JSON entities."
+  - type: di-registration
+    name: "Constructor-injected LabEntityService"
+    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:22
+    target: "LabEntityController"
+    must_appear_in_target: true
+    notes: "Register application services and repository adapters through CDI; keep business service framework-independent."
+runtime_config:
+  - key: "spring.datasource.url"
+    source_loc: web/src/main/resources/application.properties:2
+    source: properties-file
+    default_value: "jdbc:h2:file:./homelab-data"
+    must_appear_in_target: true
+    notes: "Translate to Quarkus datasource configuration without changing the persistent database location."
+  - key: "spring.sql.init.mode"
+    source_loc: web/src/main/resources/application.properties:5
+    source: properties-file
+    default_value: "always"
+    must_appear_in_target: true
+    notes: "Ensure schema.sql executes before repository operations."
+  - key: "spring.jackson.serialization.write-dates-as-timestamps"
+    source_loc: web/src/main/resources/application.properties:6
+    source: properties-file
+    default_value: "false"
+    must_appear_in_target: true
+    notes: "Keep date/time JSON values in string form."

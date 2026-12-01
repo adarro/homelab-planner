@@ -1,0 +1,21 @@
+unit: actuator-shutdown
+bindings:
+  - type: convention
+    name: "Spring Boot Actuator shutdown endpoint"
+    source_loc: web/src/main/resources/application.properties:9
+    target: "Protected Quarkus administrative shutdown operation"
+    must_appear_in_target: true
+    notes: "Retain the shutdown operation but require an authenticated principal with the administrator role. Preserve POST /actuator/shutdown unless the Quarkus management integration requires a different route."
+runtime_config:
+  - key: "management.endpoint.shutdown.access"
+    source_loc: web/src/main/resources/application.properties:8
+    source: properties-file
+    default_value: "unrestricted"
+    must_appear_in_target: true
+    notes: "The target must not reproduce unrestricted access; unauthorized callers receive 401 and authenticated non-admin callers receive 403."
+  - key: "management.endpoints.web.exposure.include"
+    source_loc: web/src/main/resources/application.properties:9
+    source: properties-file
+    default_value: "shutdown"
+    must_appear_in_target: true
+    notes: "Expose the shutdown action only with the approved administrator authorization check."

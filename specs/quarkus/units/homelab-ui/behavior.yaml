@@ -1,0 +1,27 @@
+unit: homelab-ui
+side_effects:
+  - source_loc: web/src/main/resources/static/app.js:229
+    effect: "The browser client fetches the entity API to render inventory and topology views."
+    must_preserve: true
+  - source_loc: web/src/main/resources/static/app.js:841
+    effect: "The discovery view submits a selected local interface/method request and later posts explicit finding decisions."
+    must_preserve: true
+  - source_loc: web/src/main/resources/static/migration.js:82
+    effect: "The migration view loads and updates plan records through the migration-plan API."
+    must_preserve: true
+branches:
+  - source_loc: web/src/main/resources/static/index.html:26
+    condition: "The user selects Overview, Topology, Inventory, Network & VLANs, Discovery, or Migration Planning."
+    behavior: "Show the selected view and its associated workflow."
+    must_preserve: true
+  - source_loc: web/src/main/resources/static/app.js:550
+    condition: "The discovery view is loaded."
+    behavior: "Load discovery methods and available interfaces; require scope confirmation before enabling discovery."
+    must_preserve: true
+  - source_loc: web/src/main/resources/static/migration.js:546
+    condition: "The user creates a migration plan."
+    behavior: "Create the plan through the API and open the plan workspace."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: async

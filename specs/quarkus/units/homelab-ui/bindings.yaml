@@ -1,0 +1,27 @@
+unit: homelab-ui
+bindings:
+  - type: convention
+    name: "Spring Boot static resource serving"
+    source_loc: web/src/main/resources/static/index.html:7
+    target: "Quarkus static-resource serving at /"
+    must_appear_in_target: true
+    notes: "Keep HTML, JavaScript, CSS, and browser-visible selectors; relocate resources only as required by the Quarkus resource convention."
+  - type: route-declaration
+    name: "Browser fetch calls to /api/entities"
+    source_loc: web/src/main/resources/static/app.js:229
+    target: "entity-api"
+    must_appear_in_target: true
+    notes: "Preserve path, JSON shape, and error behavior."
+  - type: route-declaration
+    name: "Browser fetch calls to /api/discovery"
+    source_loc: web/src/main/resources/static/app.js:550
+    target: "discovery-api"
+    must_appear_in_target: true
+    notes: "Preserve method catalog, interface, run, and apply calls."
+  - type: route-declaration
+    name: "Browser fetch calls to /api/migration-plans"
+    source_loc: web/src/main/resources/static/migration.js:82
+    target: "migration-plan-api"
+    must_appear_in_target: true
+    notes: "Preserve plan list/create/update/refresh/delete calls."
+runtime_config: []

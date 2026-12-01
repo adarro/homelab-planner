@@ -1,0 +1,51 @@
+unit: discovery-api
+bindings:
+  - type: route-declaration
+    name: "@RestController + @RequestMapping(\"/api/discovery\")"
+    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:19
+    target: "dev.homelab.web.DiscoveryController"
+    must_appear_in_target: true
+    notes: "Replace Spring MVC with Quarkus REST; retain all four routes."
+  - type: route-declaration
+    name: "GET /methods, GET /interfaces, POST /runs, POST /apply"
+    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:28
+    target: "methods, interfaces, discover, and apply resource methods"
+    must_appear_in_target: true
+    notes: "Keep request/response field names and status/error contracts."
+  - type: di-registration
+    name: "@Component NetworkDiscoveryProvider implementation"
+    source_loc: web/src/main/java/dev/homelab/web/SystemNetworkDiscoveryProvider.java:26
+    target: "SystemNetworkDiscoveryProvider"
+    must_appear_in_target: true
+    notes: "Use CDI bean discovery; preserve JmDNS interface binding and bounded lookup behavior."
+  - type: di-registration
+    name: "Constructor-injected DiscoveryService"
+    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:22
+    target: "DiscoveryController"
+    must_appear_in_target: true
+    notes: "Register DiscoveryService and its repository/provider dependencies with CDI."
+  - type: annotation
+    name: "@Transactional on apply"
+    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:43
+    target: "The complete discovery apply use case"
+    must_appear_in_target: true
+    notes: "Transaction must span every decision so a later invalid item rolls back earlier writes."
+runtime_config:
+  - key: "spring.datasource.url"
+    source_loc: web/src/main/resources/application.properties:2
+    source: properties-file
+    default_value: "jdbc:h2:file:./homelab-data"
+    must_appear_in_target: true
+    notes: "Retain local H2 persistence."
+  - key: "spring.sql.init.mode"
+    source_loc: web/src/main/resources/application.properties:5
+    source: properties-file
+    default_value: "always"
+    must_appear_in_target: true
+    notes: "Preserve schema initialization before discovery/apply repository use."
+  - key: "spring.jackson.serialization.write-dates-as-timestamps"
+    source_loc: web/src/main/resources/application.properties:6
+    source: properties-file
+    default_value: "false"
+    must_appear_in_target: true
+    notes: "Keep discovery observation timestamps as JSON strings."

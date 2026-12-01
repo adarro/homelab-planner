@@ -1,0 +1,27 @@
+unit: application-startup
+bindings:
+  - type: annotation
+    name: "@SpringBootApplication"
+    source_loc: web/src/main/java/dev/homelab/web/HomelabApplication.java:6
+    target: "Quarkus application bootstrap"
+    must_appear_in_target: true
+    notes: "Replace Spring Boot startup and component scanning with the Quarkus application runtime."
+  - type: convention
+    name: "@Configuration, @Bean, ApplicationRunner"
+    source_loc: web/src/main/java/dev/homelab/web/DemoData.java:23
+    target: "CDI service/repository registration and Quarkus startup lifecycle hook"
+    must_appear_in_target: true
+    notes: "Keep constructor dependencies explicit and seed only an empty entity repository."
+runtime_config:
+  - key: "spring.datasource.url"
+    source_loc: web/src/main/resources/application.properties:2
+    source: properties-file
+    default_value: "jdbc:h2:file:./homelab-data"
+    must_appear_in_target: true
+    notes: "The same persistent H2 data must be available after restart."
+  - key: "spring.sql.init.mode"
+    source_loc: web/src/main/resources/application.properties:5
+    source: properties-file
+    default_value: "always"
+    must_appear_in_target: true
+    notes: "Create missing tables from schema.sql without changing existing tables or payloads."

@@ -1,0 +1,13 @@
+unit: discovery-api
+commit: false
+candidate_splits:
+  - id: web/src/main/java/dev/homelab/web/DiscoveryController.java:38
+    drivers: [concern_split]
+    rationale: >
+      Discovery observation endpoints return catalog/interface/run data, while
+      apply mutates inventory under an all-or-nothing transaction. Design may
+      consider separate resource units, but the shared workflow and current
+      service boundary should be evaluated before committing a split.
+    source_slice:
+      file: web/src/main/java/dev/homelab/web/DiscoveryController.java
+      lines: [28, 46]

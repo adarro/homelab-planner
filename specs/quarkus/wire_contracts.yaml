@@ -1,0 +1,80 @@
+contracts:
+  - name: "Inventory entity REST API"
+    unit: entity-api
+    type: rest
+    stability: frozen
+    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:20
+    contract:
+      method: "GET, POST, PUT, DELETE"
+      path: "/api/entities and /api/entities/{id}"
+      request: "LabEntityInput JSON for POST/PUT; path id for item operations"
+      response: "GET returns LabEntity or List<LabEntity>; POST returns LabEntity; PUT returns LabEntity; DELETE returns no body"
+      error: "400 {message} for IllegalArgumentException; 404 {message} for EntityNotFoundException; POST 201; DELETE 204"
+      auth: "No authentication is declared in the inspected application code."
+    target_contract:
+      method: "Quarkus REST resources at the same paths and HTTP methods"
+      notes: "Preserve the current JSON model, status codes, response body, and error shape."
+    semantic_divergence:
+      - field: "identifiers and pricingLinks"
+        issue: "Persisted data accepts both object values and legacy string values; keep the two custom deserializers registered."
+        source_loc: persistence/src/main/java/dev/homelab/persistence/IdentifiersDeserializer.java:12
+      - field: "dates"
+        issue: "The current Jackson setting serializes date/time values as strings rather than numeric timestamps."
+        source_loc: web/src/main/resources/application.properties:6
+
+  - name: "Migration-plan REST API"
+    unit: migration-plan-api
+    type: rest
+    stability: frozen
+    source_loc: web/src/main/java/dev/homelab/web/MigrationPlanController.java:21
+    contract:
+      method: "GET, POST, PUT, DELETE"
+      path: "/api/migration-plans, /api/migration-plans/{id}, /api/migration-plans/{id}/refresh-current"
+      request: "MigrationPlanCreateInput for POST; MigrationPlanInput for PUT; path id for item operations"
+      response: "GET returns MigrationPlan or List<MigrationPlan>; POST, PUT, and refresh return MigrationPlan; DELETE returns no body"
+      error: "400 {message} for invalid input; 404 {message} for a missing plan; POST 201; DELETE 204"
+      auth: "No authentication is declared in the inspected application code."
+    target_contract:
+      method: "Quarkus REST resources at the same paths and HTTP methods"
+      notes: "Preserve Current snapshot isolation, Target payloads, readiness issues, and JSON date/time representation."
+    semantic_divergence:
+      - field: "capturedAt and plannedRetirementDate"
+        issue: "Instant and LocalDate values are JSON strings under the current Jackson configuration."
+        source_loc: domain/src/main/kotlin/dev/homelab/domain/MigrationPlan.kt:27
+
+  - name: "Network discovery REST API"
+    unit: discovery-api
+    type: rest
+    stability: frozen
+    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:20
+    contract:
+      method: "GET, POST"
+      path: "/api/discovery/methods, /api/discovery/interfaces, /api/discovery/runs, /api/discovery/apply"
+      request: "DiscoveryRunRequest for /runs; JSON list of DiscoveryApplyDecision for /apply"
+      response: "Methods/interfaces lists; DiscoveryRunResponse; DiscoveryApplyResult"
+      error: "400 {message} for invalid scope/input; 503 {message} when discovery is unavailable; /apply is transactional"
+      auth: "No user authentication; /runs requires explicit scopeConfirmed consent."
+    target_contract:
+      method: "Quarkus REST resources at the same paths and HTTP methods"
+      notes: "Retain supported-method catalog, matching evidence, warnings, user-confirmed apply semantics, and atomic apply behavior."
+    semantic_divergence:
+      - field: "apply"
+        issue: "A later invalid decision rolls back earlier writes in the same request; a per-decision or non-transactional implementation changes the contract."
+        source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:43
+
+  - name: "Actuator shutdown operation"
+    unit: actuator-shutdown
+    type: rest
+    stability: must_preserve
+    source_loc: web/src/main/resources/application.properties:8
+    contract:
+      method: "POST"
+      path: "/actuator/shutdown"
+      request: "Actuator shutdown request; no application-defined request DTO"
+      response: "Framework-generated response followed by application shutdown"
+      error: "Framework-generated Actuator error behavior; capture current status/body if retaining this operation."
+      auth: "Current configuration sets endpoint access to unrestricted; target behavior intentionally requires an authenticated administrator."
+    target_contract:
+      method: "POST /actuator/shutdown; require an authenticated principal with the administrator role."
+      notes: "Return HTTP 401 for unauthenticated callers and HTTP 403 for authenticated callers without the administrator role. Configure identity/credentials outside source control; never expose unrestricted shutdown."
+    semantic_divergence: []

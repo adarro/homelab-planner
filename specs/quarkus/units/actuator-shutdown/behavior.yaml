@@ -1,0 +1,14 @@
+unit: actuator-shutdown
+side_effects:
+  - source_loc: web/src/main/resources/application.properties:9
+    effect: "Expose POST /actuator/shutdown; a successful request initiates application shutdown. The Quarkus target requires an authenticated administrator."
+    must_preserve: true
+branches: []
+error_paths:
+  - source_loc: web/src/main/resources/application.properties:8
+    trigger: "The framework rejects the shutdown request or the endpoint is unavailable."
+    outcome: "Framework-generated response; the application does not define a custom error body."
+    contract: "Capture current framework status/body if the endpoint is retained."
+    must_preserve: true
+concurrency:
+  model: sync

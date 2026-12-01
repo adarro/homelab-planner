@@ -1,0 +1,144 @@
+modules:
+  - name: lab-entity-service
+    kind: utility
+    source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:9
+    used_by_units: [entity-api, discovery-api]
+    fields:
+      - name: list
+        type: "List<LabEntity>"
+      - name: get
+        type: "LabEntity(String)"
+      - name: create
+        type: "LabEntity(LabEntityInput)"
+      - name: update
+        type: "LabEntity(String, LabEntityInput)"
+      - name: delete
+        type: "Unit(String)"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Framework-independent service used by inventory CRUD and confirmed discovery apply."
+
+  - name: lab-entity-model
+    kind: dto
+    source_loc: domain/src/main/kotlin/dev/homelab/domain/LabEntity.kt:133
+    used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
+    fields:
+      - name: id
+        type: String
+      - name: name
+        type: String
+      - name: type
+        type: EntityType
+      - name: role
+        type: String
+      - name: acquisitionState
+        type: AcquisitionState
+      - name: implementationState
+        type: ImplementationState
+      - name: description
+        type: String
+      - name: vlan
+        type: Int?
+      - name: requiredNetworkAccess
+        type: List<String>
+      - name: linksTo
+        type: List<String>
+      - name: identifiers
+        type: List<Identifiers>
+      - name: pricingLinks
+        type: List<PricingLink>
+      - name: subnets
+        type: List<String>
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Persisted JSON contract shared by the API, plan snapshots, discovery, and startup seed."
+
+  - name: lab-entity-repository-port
+    kind: utility
+    source_loc: domain/src/main/kotlin/dev/homelab/domain/LabEntityRepository.kt:3
+    used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
+    fields:
+      - name: findAll
+        type: "List<LabEntity>()"
+      - name: findById
+        type: "LabEntity?(String)"
+      - name: save
+        type: "LabEntity(LabEntity)"
+      - name: deleteById
+        type: "Unit(String)"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Keep the domain port independent from Spring and Quarkus."
+
+  - name: jdbc-entity-adapter
+    kind: store
+    source_loc: persistence/src/main/java/dev/homelab/persistence/JdbcLabEntityRepository.java:13
+    used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
+    fields:
+      - name: findAll
+        type: "List<LabEntity>()"
+      - name: findById
+        type: "LabEntity(String)"
+      - name: save
+        type: "LabEntity(LabEntity)"
+      - name: deleteById
+        type: "void(String)"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Shared H2 JDBC adapter; preserve SQL ordering, MERGE behavior, and JSON payload format."
+
+  - name: startup-and-bean-wiring
+    kind: config
+    source_loc: web/src/main/java/dev/homelab/web/DemoData.java:23
+    used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
+    fields:
+      - name: labEntityService
+        type: "LabEntityService(LabEntityRepository)"
+      - name: migrationPlanService
+        type: "MigrationPlanService(MigrationPlanRepository, LabEntityRepository)"
+      - name: discoveryService
+        type: "DiscoveryService(LabEntityRepository, LabEntityService, NetworkDiscoveryProvider)"
+      - name: seedDemoData
+        type: "ApplicationRunner(LabEntityRepository)"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Framework bootstrap/bean wiring and conditional demo seed; preserve service dependencies and empty-store guard."
+
+  - name: api-error-mapping
+    kind: config
+    source_loc: web/src/main/java/dev/homelab/web/ApiExceptionHandler.java:11
+    used_by_units: [entity-api, migration-plan-api, discovery-api]
+    fields:
+      - name: notFound
+        type: "ApiError(EntityNotFoundException)"
+      - name: migrationPlanNotFound
+        type: "ApiError(MigrationPlanNotFoundException)"
+      - name: badRequest
+        type: "ApiError(IllegalArgumentException)"
+      - name: discoveryUnavailable
+        type: "ApiError(DiscoveryUnavailableException)"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Shared global exception-to-status mapping; preserve the ApiError message body."
+
+  - name: jackson-compatibility
+    kind: config
+    source_loc: persistence/src/main/java/dev/homelab/persistence/JacksonConfig.java:12
+    used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
+    fields:
+      - name: pricingLinkJacksonModule
+        type: "Jackson Module"
+      - name: IdentifiersDeserializer
+        type: "JsonDeserializer<Identifiers>"
+      - name: PricingLinkDeserializer
+        type: "JsonDeserializer<PricingLink>"
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Retain custom legacy-string parsing when registering deserializers with the target JSON provider."

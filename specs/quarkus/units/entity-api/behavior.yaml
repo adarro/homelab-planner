@@ -1,0 +1,37 @@
+unit: entity-api
+side_effects:
+  - source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:14
+    effect: "Create normalizes and validates input, then persists a new LabEntity."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:26
+    effect: "Update preserves the entity ID, normalizes and validates the replacement fields, then persists the updated entity."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:39
+    effect: "Deleting an entity first removes its ID from every other entity's linksTo list."
+    must_preserve: true
+branches:
+  - source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:11
+    condition: "The requested ID is not in the repository."
+    behavior: "Throw EntityNotFoundException; the web contract maps it to HTTP 404 with an ApiError message."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:54
+    condition: "Entity input has blank name/role, invalid VLAN/subnet/port/price, self-link, or a link to a missing entity."
+    behavior: "Reject the operation with IllegalArgumentException; the web contract maps it to HTTP 400."
+    must_preserve: true
+  - source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:42
+    condition: "The entity type is NETWORK."
+    behavior: "Require at least one valid subnet; VLAN may be absent."
+    must_preserve: true
+error_paths:
+  - source_loc: web/src/main/java/dev/homelab/web/ApiExceptionHandler.java:28
+    trigger: "Entity service validation fails."
+    outcome: "HTTP 400 with JSON body containing the exception message."
+    contract: "ApiError {message: string}"
+    must_preserve: true
+  - source_loc: web/src/main/java/dev/homelab/web/ApiExceptionHandler.java:13
+    trigger: "An entity ID does not exist."
+    outcome: "HTTP 404 with JSON body containing the exception message."
+    contract: "ApiError {message: string}"
+    must_preserve: true
+concurrency:
+  model: sync
