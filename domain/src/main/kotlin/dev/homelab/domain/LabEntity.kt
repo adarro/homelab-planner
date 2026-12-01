@@ -130,7 +130,7 @@ data class Identifiers @JvmOverloads constructor(val id: IdType = IdType.IP4_ADD
 
 }
 
-data class LabEntity(
+data class LabEntity @JvmOverloads constructor(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val type: EntityType,
@@ -142,10 +142,11 @@ data class LabEntity(
     val requiredNetworkAccess: List<String> = emptyList(),
     val linksTo: List<String> = emptyList(),
     val identifiers: List<Identifiers> = emptyList(),
-    val pricingLinks: List<PricingLink> = emptyList()
+    val pricingLinks: List<PricingLink> = emptyList(),
+    val subnets: List<String> = emptyList()
 )
 
-data class LabEntityInput(
+data class LabEntityInput @JvmOverloads constructor(
     val name: String,
     val type: EntityType,
     val role: String,
@@ -156,5 +157,6 @@ data class LabEntityInput(
     val requiredNetworkAccess: List<String> = emptyList(),
     val linksTo: List<String> = emptyList(),
     val identifiers: List<Identifiers> = emptyList(),
-    val pricingLinks: List<PricingLink> = emptyList()
+    val pricingLinks: List<PricingLink> = emptyList(),
+    val subnets: List<String> = emptyList()
 )

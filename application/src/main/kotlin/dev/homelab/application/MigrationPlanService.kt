@@ -42,6 +42,7 @@ class MigrationPlanService(
                 name = entity.name.trim(),
                 role = entity.role.trim(),
                 description = entity.description.trim(),
+                subnets = entity.subnets.map(String::trim).filter(String::isNotEmpty).distinct(),
                 requiredNetworkAccess = entity.requiredNetworkAccess.map(String::trim).filter(String::isNotEmpty).distinct(),
                 linksTo = entity.linksTo.distinct(),
                 identifiers = entity.identifiers
@@ -62,6 +63,7 @@ class MigrationPlanService(
         require(targetEntities.all { it.vlan == null || it.vlan in 1..4094 }) {
             "VLAN must be between 1 and 4094."
         }
+        targetEntities.flatMap { it.subnets }.forEach { NetworkSubnet.parse(it) }
         require(targetEntities.all { entity -> entity.identifiers.all { it.port == null || it.port in 1..65535 } }) {
             "Port must be between 1 and 65535."
         }

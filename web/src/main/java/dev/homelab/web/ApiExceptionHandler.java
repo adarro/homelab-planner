@@ -26,4 +26,10 @@ public class ApiExceptionHandler {
     public ApiError badRequest(IllegalArgumentException exception) {
         return new ApiError(exception.getMessage());
     }
+
+    @ExceptionHandler(DiscoveryUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ApiError discoveryUnavailable(DiscoveryUnavailableException exception) {
+        return new ApiError(exception.getMessage());
+    }
 }

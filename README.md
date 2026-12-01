@@ -42,7 +42,29 @@ The runnable application is `web/build/libs/homelab-planner.jar`.
 
 The REST API is rooted at `/api/entities` and supports `GET`, `POST`, `PUT
 /{id}`, and `DELETE /{id}`. Entity links are stored by ID; deleting an entity
-also removes links pointing to it. VLAN IDs are limited to 1–4094.
+also removes links pointing to it. VLAN IDs are limited to 1–4094. Network
+entities represent segments and store one or more subnets as CIDR prefixes or
+IPv4 address/netmask pairs.
+
+## Dynamic discovery
+
+Use **Discovery** to inspect mDNS/DNS-SD advertisements on a selected active
+local interface. The application displays the observed interface address and
+subnet, plus any unique configured network-segment match. A VLAN ID is shown
+only when it is configured; it is not inferred from an address or subnet.
+
+Discovery results show their advertised host/service details and suggested
+inventory matches. Review each finding and explicitly choose to create, update,
+ignore, or defer it. Updates add observed identifiers while preserving existing
+inventory fields unless a name or VLAN change is explicitly selected. Discovery
+does not apply network configuration and does not scan address ranges.
+
+The discovery method catalog also lists DHCP lease data, ARP/neighbor
+information, SSDP/UPnP, local DNS, and reachability checks as unavailable
+candidates. Only mDNS is supported in this release. Discovery options and
+results are available through `/api/discovery/methods`,
+`/api/discovery/interfaces`, `POST /api/discovery/runs`, and
+`POST /api/discovery/apply`.
 
 ## Migration planning
 

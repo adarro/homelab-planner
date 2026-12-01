@@ -20,7 +20,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
             description = normalized.description,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
             linksTo = normalized.linksTo, identifiers = normalized.identifiers,
-            pricingLinks = normalized.pricingLinks))
+            pricingLinks = normalized.pricingLinks, subnets = normalized.subnets))
     }
 
     fun update(id: String, input: LabEntityInput): LabEntity {
@@ -33,7 +33,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
             description = normalized.description,
             vlan = normalized.vlan, requiredNetworkAccess = normalized.requiredNetworkAccess,
             linksTo = normalized.linksTo, identifiers = normalized.identifiers,
-            pricingLinks = normalized.pricingLinks))
+            pricingLinks = normalized.pricingLinks, subnets = normalized.subnets))
     }
 
     fun delete(id: String) {
@@ -48,6 +48,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
         name = input.name.trim(),
         role = input.role.trim(),
         description = input.description.trim(),
+        subnets = input.subnets.map(String::trim).filter(String::isNotEmpty).distinct(),
         requiredNetworkAccess = input.requiredNetworkAccess.map(String::trim).filter(String::isNotEmpty).distinct(),
         linksTo = input.linksTo.distinct(),
         identifiers = input.identifiers
@@ -75,6 +76,10 @@ class LabEntityService(private val repository: LabEntityRepository) {
         require(input.name.isNotBlank()) { "Name is required." }
         require(input.role.isNotBlank()) { "Role is required." }
         require(input.vlan == null || input.vlan in 1..4094) { "VLAN must be between 1 and 4094." }
+        require(input.type != dev.homelab.domain.EntityType.NETWORK || input.subnets.isNotEmpty()) {
+            "Network segments must include at least one subnet."
+        }
+        input.subnets.forEach(NetworkSubnet::parse)
         require(input.identifiers.all { it.port == null || it.port in 1..65535 }) { "Port must be between 1 and 65535." }
         require(input.pricingLinks.all { link -> val price = link.price; price == null || price >= BigDecimal.ZERO }) { "Price cannot be negative." }
         require(input.linksTo.none { it == currentId }) { "An entity cannot be linked to itself." }

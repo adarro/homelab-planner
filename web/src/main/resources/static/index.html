@@ -27,6 +27,7 @@
         <button class="nav-link" data-view="topology"><span class="nav-icon">⌘</span>Topology<span class="nav-count" id="topology-count">0</span></button>
         <button class="nav-link" data-view="inventory"><span class="nav-icon">▤</span>Inventory<span class="nav-count" id="inventory-count">0</span></button>
         <button class="nav-link" data-view="network"><span class="nav-icon">⌁</span>Network & VLANs</button>
+        <button class="nav-link" data-view="discovery"><span class="nav-icon">⌕</span>Discovery</button>
         <button class="nav-link" data-view="migration"><span class="nav-icon">⇄</span>Migration Planning</button>
       </nav>
       <div class="sidebar-bottom">
@@ -101,11 +102,41 @@
         <section class="view-panel" id="view-network" hidden>
           <div class="page-heading heading-row">
             <div><div class="eyebrow"><span class="eyebrow-line"></span>SEGMENTATION & ACCESS</div><h1>Network & VLANs</h1><p class="page-subtitle">Understand what lives on each network and what it needs to reach.</p></div>
-            <button class="button button-primary" data-add><span class="plus">+</span> Add network</button>
+            <button class="button button-primary" data-add="NETWORK"><span class="plus">+</span> Add network</button>
           </div>
-          <div class="network-intro panel"><div class="network-icon">⌁</div><div><h2>Your network at a glance</h2><p>VLANs are collected from your entities. Edit an entity to change its VLAN ID, identifiers, or required network access.</p></div><div class="network-summary"><b id="network-summary-count">0</b><span>segments</span></div></div>
+          <div class="network-intro panel"><div class="network-icon">⌁</div><div><h2>Your network at a glance</h2><p>Manage VLAN IDs and subnets alongside the inventory assigned to each segment.</p></div><div class="network-summary"><b id="network-summary-count">0</b><span>segments</span></div></div>
           <div class="vlan-grid" id="vlan-grid"></div>
           <article class="panel access-panel"><div class="panel-heading"><div><div class="eyebrow small-eyebrow">ACCESS REQUIREMENTS</div><h2>What needs to talk?</h2></div></div><div id="access-list" class="access-list"></div></article>
+        </section>
+
+        <section class="view-panel" id="view-discovery" hidden>
+          <div class="page-heading heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>LOCAL NETWORK INVENTORY</div><h1>Dynamic Discovery</h1><p class="page-subtitle">Find locally advertised devices and review inventory changes before saving.</p></div>
+          </div>
+          <div class="discovery-layout">
+            <article class="panel discovery-setup">
+              <div class="panel-heading"><div><div class="eyebrow small-eyebrow">DISCOVERY SCOPE</div><h2>Choose a local interface</h2></div></div>
+              <label class="form-field">Network interface and observed subnet<select id="discovery-interface"><option value="">Loading local interfaces…</option></select></label>
+              <div id="discovery-interface-detail" class="discovery-note">Select an active local interface to see its subnet and any configured VLAN association.</div>
+              <div class="discovery-methods">
+                <div class="eyebrow small-eyebrow">METHODS</div>
+                <div id="discovery-method-list"></div>
+              </div>
+              <label class="discovery-consent"><input id="discovery-scope-confirmation" type="checkbox"><span>I am authorized to inspect this selected local network.</span></label>
+              <button class="button button-primary" id="start-discovery" type="button" disabled><span class="plus">⌕</span> Discover on this interface</button>
+              <p class="discovery-safety">Discovery uses mDNS on the selected interface only. It does not scan address ranges or change network configuration.</p>
+            </article>
+            <article class="panel discovery-catalog">
+              <div class="panel-heading"><div><div class="eyebrow small-eyebrow">METHOD CATALOG</div><h2>What can be discovered?</h2></div></div>
+              <div id="discovery-catalog"></div>
+            </article>
+          </div>
+          <div id="discovery-status" class="discovery-status panel" role="status">Choose an interface and confirm your scope to begin.</div>
+          <section id="discovery-results" class="discovery-results" hidden>
+            <div class="panel-heading discovery-results-heading"><div><div class="eyebrow small-eyebrow">REVIEW BEFORE APPLYING</div><h2>Discovery findings</h2></div><button class="button button-primary button-sm" id="apply-discovery" type="button">Apply selected changes</button></div>
+            <div id="discovery-warnings" class="discovery-warnings" hidden></div>
+            <div id="discovery-findings" class="discovery-findings"></div>
+          </section>
         </section>
 
         <section class="view-panel" id="view-migration" hidden>
@@ -169,6 +200,7 @@
         <label class="form-field">Implementation <span class="required">*</span><select name="implementationState" required><option value="NOT_IMPLEMENTED">Not implemented</option><option value="IN_USE">In use</option><option value="RETIRED">Retired</option></select></label>
         <label class="form-field">Role <span class="required">*</span><input name="role" required maxlength="80" placeholder="e.g. Virtualization host"></label>
         <label class="form-field span-two">VLAN ID<input name="vlan" type="number" min="1" max="4094" placeholder="1–4094"></label>
+        <label class="form-field span-two" id="subnets-field" hidden>Network subnets <span class="optional">one CIDR or IPv4 address/netmask per line</span><textarea name="subnets" rows="2" placeholder="192.168.20.0/24"></textarea></label>
         <label class="form-field span-two">Required network access <span class="optional">comma separated</span><input name="requiredNetworkAccess" maxlength="500" placeholder="e.g. DNS, Admin LAN"></label>
         <label class="form-field span-two">Description<textarea name="description" rows="2" maxlength="500" placeholder="What does it do?"></textarea></label>
         <div class="form-field span-two identifiers-field">
@@ -211,6 +243,7 @@
         <label class="form-field span-two">Implementation <select name="implementationState"><option value="NOT_IMPLEMENTED">Not implemented</option><option value="IN_USE">In use</option><option value="RETIRED">Retired</option></select></label>
         <label class="form-field span-two">Role <span class="required">*</span><input name="role" required maxlength="80"></label>
         <label class="form-field span-two">VLAN ID<input name="vlan" type="number" min="1" max="4094" placeholder="1–4094"></label>
+        <label class="form-field span-two">Network subnets <span class="optional">one CIDR or IPv4 address/netmask per line</span><textarea name="subnets" rows="2" placeholder="192.168.20.0/24"></textarea></label>
         <label class="form-field span-two">Required network access <span class="optional">comma separated</span><input name="requiredNetworkAccess" maxlength="500" placeholder="e.g. DNS, Admin LAN"></label>
         <label class="form-field span-two">Description<textarea name="description" rows="2" maxlength="500"></textarea></label>
         <div class="form-field span-two identifiers-field">

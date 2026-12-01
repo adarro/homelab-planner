@@ -416,6 +416,7 @@
       form.elements.implementationState.value = entity.implementationState || "NOT_IMPLEMENTED";
       form.elements.role.value = entity.role;
       form.elements.vlan.value = entity.vlan ?? "";
+      form.elements.subnets.value = (entity.subnets || []).join("\n");
       form.elements.requiredNetworkAccess.value = (entity.requiredNetworkAccess || []).join(", ");
       form.elements.description.value = entity.description || "";
     } else {
@@ -576,6 +577,7 @@
       implementationState: form.get("implementationState"),
       description: form.get("description"),
       vlan: form.get("vlan") ? Number(form.get("vlan")) : null,
+      subnets: form.get("subnets").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
       requiredNetworkAccess: form.get("requiredNetworkAccess").split(",").map((value) => value.trim()).filter(Boolean),
       linksTo: $$('input[name="linksTo"]:checked', elements.targetForm).map((input) => input.value),
       identifiers: $$(".target-identifier-row", elements.targetForm).map((row) => {

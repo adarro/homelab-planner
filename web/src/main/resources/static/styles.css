@@ -223,6 +223,47 @@ h1 { margin: 9px 0 5px; font: 600 29px "Space Grotesk", "Segoe UI", sans-serif; 
 .access-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border: 1px solid #edf0ed; border-radius: 5px; }
 .access-row b { color: #526057; font-size: 10px; font-weight: 500; }
 .access-row span { color: #929c95; font-size: 9px; text-align: right; }
+.segment-subnets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.segment-subnets:empty { display: none; }
+.segment-subnet { padding: 4px 7px; border-radius: 4px; color: #54718a; background: #f1f6f9; font: 9px "DM Mono", monospace; }
+.discovery-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 12px; }
+.discovery-setup, .discovery-catalog { display: grid; align-content: start; gap: 14px; }
+.discovery-setup .form-field select { min-height: 38px; padding: 8px; border: 1px solid #e3e9e4; border-radius: 5px; color: #35433a; background: white; font-size: 11px; }
+.discovery-note, .discovery-safety { margin: -7px 0 0; color: #859189; font-size: 10px; line-height: 1.6; }
+.discovery-safety { margin: 0; }
+.discovery-methods { display: grid; gap: 8px; }
+.discovery-method-option, .discovery-method-card { display: flex; align-items: flex-start; gap: 9px; padding: 10px; border: 1px solid #edf0ed; border-radius: 6px; background: #fbfcfb; }
+.discovery-method-option:has(input:checked) { border-color: #b4d2bc; background: #f3f8f4; }
+.discovery-method-option input, .discovery-consent input { accent-color: var(--green); }
+.discovery-method-option span, .discovery-method-card span { display: grid; gap: 3px; }
+.discovery-method-option b, .discovery-method-card b { color: #4a584f; font-size: 10px; }
+.discovery-method-option small, .discovery-method-card small { color: #8b9690; font-size: 9px; line-height: 1.5; }
+.discovery-catalog #discovery-catalog { display: grid; gap: 7px; }
+.discovery-method-card { padding: 9px; }
+.discovery-method-card.unavailable { opacity: .7; }
+.discovery-consent { display: flex; align-items: flex-start; gap: 8px; color: #647168; font-size: 10px; line-height: 1.5; }
+.discovery-consent input { margin: 1px 0 0; }
+.discovery-status { margin-top: 12px; color: #617067; font-size: 10px; line-height: 1.6; }
+.discovery-status.error { border-color: #f0d7d4; color: #984941; background: #fff6f5; }
+.discovery-results { margin-top: 18px; }
+.discovery-results-heading { margin-bottom: 10px; }
+.discovery-findings { display: grid; gap: 10px; }
+.discovery-finding { display: grid; gap: 12px; padding: 14px; border: 1px solid #e8ece8; border-radius: 7px; background: white; box-shadow: var(--shadow); }
+.discovery-finding-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.discovery-finding-title b { display: block; color: #344139; font-size: 12px; }
+.discovery-finding-title small, .discovery-finding-meta { color: #89938c; font-size: 9px; line-height: 1.6; }
+.discovery-match { padding: 5px 8px; border-radius: 5px; color: #476b53; background: #f0f7f1; font-size: 9px; }
+.discovery-match.ambiguous { color: #8b6232; background: #fff8eb; }
+.discovery-identifiers { display: flex; flex-wrap: wrap; gap: 5px; }
+.discovery-identifiers span { padding: 4px 7px; border-radius: 4px; color: #54718a; background: #f1f6f9; font: 9px "DM Mono", monospace; }
+.discovery-review-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.discovery-review-field { display: grid; gap: 5px; color: #758179; font-size: 9px; }
+.discovery-review-field input, .discovery-review-field select { min-width: 0; min-height: 32px; padding: 6px 7px; border: 1px solid #e3e9e4; border-radius: 4px; color: #35433a; background: white; font-size: 10px; }
+.discovery-review-field[hidden] { display: none; }
+.discovery-warnings { margin-bottom: 10px; padding: 10px; border: 1px solid #f1dfbd; border-radius: 5px; color: #866133; background: #fffaf0; font-size: 10px; }
+.discovery-warnings:empty { display: none; }
+.discovery-empty { padding: 18px; border: 1px dashed #dfe6e0; border-radius: 6px; color: #8a948d; font-size: 10px; text-align: center; }
+.subnets-field textarea { min-height: 54px; }
 .entity-dialog { width: min(560px, calc(100vw - 28px)); max-height: min(88vh, 780px); padding: 0; overflow: auto; border: 1px solid #e6ebe7; border-radius: 10px; color: var(--ink); background: #fff; box-shadow: 0 24px 70px rgb(16 34 24 / 22%); }
 .entity-dialog::backdrop { background: rgb(17 31 23 / 45%); backdrop-filter: blur(2px); }
 .entity-dialog form { padding: 22px 24px 20px; }
@@ -311,7 +352,9 @@ h1 { margin: 9px 0 5px; font: 600 29px "Space Grotesk", "Segoe UI", sans-serif; 
   .results-count { margin-left: auto; }
   .inventory-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 9px; padding: 10px; }
   .inventory-row > :nth-child(2), .inventory-row > :nth-child(3), .inventory-row > :nth-child(4), .inventory-row > :nth-child(5), .inventory-row > :nth-child(6) { display: none; }
-  .vlan-grid, .access-list { grid-template-columns: 1fr; }
+  .vlan-grid, .access-list, .discovery-layout { grid-template-columns: 1fr; }
+  .discovery-review-grid { grid-template-columns: 1fr; }
+  .discovery-results-heading { align-items: flex-start; flex-direction: column; }
   .network-intro { align-items: flex-start; }
   .network-summary { display: none; }
   .network-intro p { line-height: 1.5; }

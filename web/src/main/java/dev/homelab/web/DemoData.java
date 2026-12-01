@@ -2,6 +2,8 @@ package dev.homelab.web;
 
 import dev.homelab.application.LabEntityService;
 import dev.homelab.application.MigrationPlanService;
+import dev.homelab.application.DiscoveryService;
+import dev.homelab.application.NetworkDiscoveryProvider;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
 import dev.homelab.domain.IdType;
@@ -28,6 +30,12 @@ public class DemoData {
     @Bean
     public MigrationPlanService migrationPlanService(MigrationPlanRepository planRepository, LabEntityRepository entityRepository) {
         return new MigrationPlanService(planRepository, entityRepository);
+    }
+
+    @Bean
+    public DiscoveryService discoveryService(LabEntityRepository repository, LabEntityService entityService,
+                                             NetworkDiscoveryProvider discoveryProvider) {
+        return new DiscoveryService(repository, entityService, discoveryProvider);
     }
 
     @Bean
@@ -74,13 +82,17 @@ public class DemoData {
                         List.of(new Identifiers(IdType.IP4_ADDRESS, "192.168.10.53")),
                         List.of()),
                     new LabEntity("vlan-admin", "Management", EntityType.NETWORK, "VLAN 1",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Trusted management and admin devices.", 1, List.of(), List.of(), List.of(), List.of()),
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Trusted management and admin devices.", 1, List.of(), List.of(), List.of(), List.of(),
+                        List.of("192.168.1.0/24")),
                     new LabEntity("vlan-servers", "Servers", EntityType.NETWORK, "VLAN 10",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Hosts and internal services.", 10, List.of(), List.of(), List.of(), List.of()),
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Hosts and internal services.", 10, List.of(), List.of(), List.of(), List.of(),
+                        List.of("192.168.10.0/24")),
                     new LabEntity("vlan-iot", "IoT", EntityType.NETWORK, "VLAN 20",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Smart home devices and automation.", 20, List.of(), List.of(), List.of(), List.of()),
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "Smart home devices and automation.", 20, List.of(), List.of(), List.of(), List.of(),
+                        List.of("192.168.20.0/24")),
                     new LabEntity("vlan-storage", "Storage", EntityType.NETWORK, "VLAN 30",
-                        AcquisitionState.OWNED, ImplementationState.IN_USE, "NAS and backup traffic.", 30, List.of(), List.of(), List.of(), List.of())
+                        AcquisitionState.OWNED, ImplementationState.IN_USE, "NAS and backup traffic.", 30, List.of(), List.of(), List.of(), List.of(),
+                        List.of("192.168.30.0/24"))
                 ).forEach(repository::save);
             }
         };

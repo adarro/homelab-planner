@@ -85,6 +85,7 @@ public class SerializationTest {
 
         LabEntity entity = mapper.readValue(legacyJson, LabEntity.class);
         assertEquals(ImplementationState.NOT_IMPLEMENTED, entity.getImplementationState());
+        assertTrue(entity.getSubnets().isEmpty());
         assertEquals(1, entity.getPricingLinks().size());
         assertEquals("https://example.com/nas", entity.getPricingLinks().getFirst().getUrl());
     }
@@ -113,6 +114,7 @@ public class SerializationTest {
             """;
 
         LabEntity entity = mapper.readValue(legacyJson, LabEntity.class);
+        assertTrue(entity.getSubnets().isEmpty());
         assertEquals(1, entity.getIdentifiers().size());
         assertEquals(IdType.IP4_ADDRESS, entity.getIdentifiers().getFirst().getId());
         assertEquals("192.168.1.50", entity.getIdentifiers().getFirst().getName());

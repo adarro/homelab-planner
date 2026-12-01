@@ -106,6 +106,25 @@ class LabEntityServiceTest {
     }
 
     @Test
+    fun `network segments require a valid subnet`() {
+        assertFailsWith<IllegalArgumentException> {
+            service.create(input.copy(type = EntityType.NETWORK))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            service.create(input.copy(type = EntityType.NETWORK, subnets = listOf("192.168.20.0/255.0.255.0")))
+        }
+
+        val network = service.create(input.copy(
+            type = EntityType.NETWORK,
+            vlan = null,
+            subnets = listOf("192.168.20.0/24")
+        ))
+
+        assertEquals(listOf("192.168.20.0/24"), network.subnets)
+        assertEquals(null, network.vlan)
+    }
+
+    @Test
     fun `update rejects a missing relationship`() {
         assertFailsWith<IllegalArgumentException> {
             service.create(input.copy(linksTo = listOf("not-in-the-lab")))

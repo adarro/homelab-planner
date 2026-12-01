@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.jmdns)
     runtimeOnly(libs.h2)
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.playwright.java)
