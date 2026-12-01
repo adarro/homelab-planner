@@ -1,6 +1,7 @@
 package dev.homelab.web;
 
 import dev.homelab.application.LabEntityService;
+import dev.homelab.application.MigrationPlanService;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
 import dev.homelab.domain.IdType;
@@ -8,6 +9,7 @@ import dev.homelab.domain.Identifiers;
 import dev.homelab.domain.ImplementationState;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityRepository;
+import dev.homelab.domain.MigrationPlanRepository;
 import dev.homelab.domain.PricingLink;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +23,11 @@ public class DemoData {
     @Bean
     public LabEntityService labEntityService(LabEntityRepository repository) {
         return new LabEntityService(repository);
+    }
+
+    @Bean
+    public MigrationPlanService migrationPlanService(MigrationPlanRepository planRepository, LabEntityRepository entityRepository) {
+        return new MigrationPlanService(planRepository, entityRepository);
     }
 
     @Bean

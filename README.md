@@ -43,3 +43,27 @@ The runnable application is `web/build/libs/homelab-planner.jar`.
 The REST API is rooted at `/api/entities` and supports `GET`, `POST`, `PUT
 /{id}`, and `DELETE /{id}`. Entity links are stored by ID; deleting an entity
 also removes links pointing to it. VLAN IDs are limited to 1–4094.
+
+## Migration planning
+
+Use **Migration Planning** in the sidebar to create a plan with a point-in-time
+Current inventory snapshot and a separate Target environment. Copy Current to
+Target as a starting point or add proposed devices, services, and networks.
+Record Keep, Move, Replace, or Retire decisions, track planned retirement dates
+and notes, and review Target items marked To purchase. A plan can be marked
+Ready only after all Current items have valid dispositions and Target
+references. Ready is a planning status; it does not apply changes to the live
+network.
+
+Migration plans are stored separately from inventory. Re-capturing Current is
+an explicit action that replaces the snapshot and returns the plan to Draft.
+The API is rooted at `/api/migration-plans` and supports plan list/create,
+read/update/delete, and `POST /{id}/refresh-current`.
+
+## Browser smoke tests
+
+Run `./gradlew :web:smokeTest` to install the matching Playwright Chromium
+build when needed and exercise plan creation, Target seeding, and retirement
+tracking in a headless browser. The smoke test uses an in-memory database.
+Regular `./gradlew test` excludes browser smoke tests and does not require
+Chromium.

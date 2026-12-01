@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
+  <script src="/migration.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -26,6 +27,7 @@
         <button class="nav-link" data-view="topology"><span class="nav-icon">⌘</span>Topology<span class="nav-count" id="topology-count">0</span></button>
         <button class="nav-link" data-view="inventory"><span class="nav-icon">▤</span>Inventory<span class="nav-count" id="inventory-count">0</span></button>
         <button class="nav-link" data-view="network"><span class="nav-icon">⌁</span>Network & VLANs</button>
+        <button class="nav-link" data-view="migration"><span class="nav-icon">⇄</span>Migration Planning</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-status"><span class="status-dot"></span><span><b>Local workspace</b><small>Saved on this machine</small></span></div>
@@ -105,6 +107,53 @@
           <div class="vlan-grid" id="vlan-grid"></div>
           <article class="panel access-panel"><div class="panel-heading"><div><div class="eyebrow small-eyebrow">ACCESS REQUIREMENTS</div><h2>What needs to talk?</h2></div></div><div id="access-list" class="access-list"></div></article>
         </section>
+
+        <section class="view-panel" id="view-migration" hidden>
+          <div class="page-heading heading-row">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>CURRENT TO FUTURE</div><h1>Migration Planning</h1><p class="page-subtitle">Compare your current homelab with a proposed target and plan retirements and purchases.</p></div>
+            <button class="button button-primary" id="create-migration-plan"><span class="plus">+</span> New plan</button>
+          </div>
+          <div class="migration-plan-toolbar panel">
+            <label class="migration-plan-picker">Plan<select id="migration-plan-select"><option value="">No plans yet</option></select></label>
+            <span id="migration-plan-status" class="migration-status">No plan selected</span>
+            <button class="button button-quiet button-sm" id="refresh-current" type="button" disabled>Re-capture Current</button>
+            <button class="button button-quiet button-sm danger-text" id="delete-migration-plan" type="button" disabled>Delete plan</button>
+          </div>
+          <div id="migration-empty" class="empty-state panel"><div class="empty-icon">⇄</div><h3>Start a migration plan</h3><p>Create a plan to capture your current inventory as a baseline, then build a separate target network.</p><button class="button button-primary" data-create-migration-plan>Create first plan</button></div>
+          <div id="migration-workspace" hidden>
+            <div class="migration-intro panel">
+              <div><div class="eyebrow small-eyebrow">PLAN DETAILS</div><input id="migration-plan-name" class="migration-name-input" maxlength="80" aria-label="Plan name"><textarea id="migration-plan-description" rows="2" maxlength="1000" placeholder="Optional plan description"></textarea></div>
+              <div class="snapshot-note"><b>Current snapshot</b><span id="migration-captured-at"></span><small>Inventory edits do not change this saved baseline.</small></div>
+            </div>
+            <div class="migration-stat-grid" id="migration-stats"></div>
+            <div class="migration-columns">
+              <article class="panel migration-environment">
+                <div class="panel-heading"><div><div class="eyebrow small-eyebrow">SAVED BASELINE</div><h2>Current</h2></div><span class="count-pill" id="current-entity-count">0</span></div>
+                <div class="migration-entity-list" id="current-entity-list"></div>
+              </article>
+              <article class="panel migration-environment">
+                <div class="panel-heading"><div><div class="eyebrow small-eyebrow">PROPOSED STATE</div><h2>Target</h2></div><span class="count-pill" id="target-entity-count">0</span></div>
+                <div class="migration-target-actions"><button class="button button-quiet button-sm" id="seed-target" type="button">Copy Current to Target</button><button class="button button-primary button-sm" id="add-target-entity" type="button"><span class="plus">+</span> Add target entity</button></div>
+                <div class="migration-entity-list" id="target-entity-list"></div>
+              </article>
+            </div>
+            <div class="migration-columns migration-secondary">
+              <article class="panel">
+                <div class="panel-heading"><div><div class="eyebrow small-eyebrow">DECOMMISSIONING</div><h2>Retirement plan</h2></div><span class="count-pill" id="retirement-count">0</span></div>
+                <div id="retirement-list" class="migration-detail-list"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-heading"><div><div class="eyebrow small-eyebrow">PROCUREMENT</div><h2>Target items to acquire</h2></div><span class="count-pill" id="target-purchase-count">0</span></div>
+                <div id="target-purchase-list" class="migration-detail-list"></div>
+              </article>
+            </div>
+            <article class="panel migration-readiness">
+              <div><div class="eyebrow small-eyebrow">PLAN VALIDATION</div><h2 id="readiness-title">Draft plan</h2><p id="readiness-summary"></p></div>
+              <button class="button button-primary" id="toggle-migration-status" type="button">Mark plan Ready</button>
+              <ul id="readiness-issues" class="readiness-issues"></ul>
+            </article>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -139,6 +188,38 @@
         <fieldset class="form-field span-two relationship-field"><legend>Connected to <span class="optional">choose related entities</span></legend><div id="relationship-options" class="relationship-options"></div></fieldset>
       </div>
       <div class="dialog-actions"><button class="button button-quiet close-dialog" type="button">Cancel</button><button class="button button-primary" type="submit" id="save-button">Save entity</button></div>
+    </form>
+  </dialog>
+  <dialog id="migration-plan-dialog" class="entity-dialog">
+    <form id="migration-plan-form">
+      <div class="dialog-heading"><div><div class="eyebrow small-eyebrow">NEW PLAN</div><h2>Create migration plan</h2></div><button class="icon-button close-migration-dialog" type="button" aria-label="Close dialog">×</button></div>
+      <div class="form-grid">
+        <label class="form-field span-two">Plan name <span class="required">*</span><input name="name" required maxlength="80" placeholder="e.g. Network refresh 2027"></label>
+        <label class="form-field span-two">Description <span class="optional">optional</span><textarea name="description" rows="3" maxlength="1000" placeholder="What are you changing?"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button class="button button-quiet close-migration-dialog" type="button">Cancel</button><button class="button button-primary" type="submit">Create plan</button></div>
+    </form>
+  </dialog>
+  <dialog id="target-entity-dialog" class="entity-dialog">
+    <form id="target-entity-form">
+      <div class="dialog-heading"><div><div class="eyebrow small-eyebrow">TARGET ENVIRONMENT</div><h2 id="target-dialog-title">Add target entity</h2></div><button class="icon-button close-target-dialog" type="button" aria-label="Close dialog">×</button></div>
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label class="form-field span-two">Name <span class="required">*</span><input name="name" required maxlength="80"></label>
+        <label class="form-field">Type <span class="required">*</span><select name="type" required><option value="HARDWARE">Hardware</option><option value="SOFTWARE">Software</option><option value="SERVICE">Service</option><option value="NETWORK">Network</option></select></label>
+        <label class="form-field">Acquisition <span class="required">*</span><select name="acquisitionState"><option value="OWNED">Owned</option><option value="TO_PURCHASE">To purchase</option></select></label>
+        <label class="form-field span-two">Implementation <select name="implementationState"><option value="NOT_IMPLEMENTED">Not implemented</option><option value="IN_USE">In use</option><option value="RETIRED">Retired</option></select></label>
+        <label class="form-field span-two">Role <span class="required">*</span><input name="role" required maxlength="80"></label>
+        <label class="form-field span-two">VLAN ID<input name="vlan" type="number" min="1" max="4094" placeholder="1–4094"></label>
+        <label class="form-field span-two">Required network access <span class="optional">comma separated</span><input name="requiredNetworkAccess" maxlength="500" placeholder="e.g. DNS, Admin LAN"></label>
+        <label class="form-field span-two">Description<textarea name="description" rows="2" maxlength="500"></textarea></label>
+        <div class="form-field span-two identifiers-field">
+          <div class="field-header-row"><span>Identifiers <span class="optional">IP addresses, hostnames, MAC addresses</span></span><button class="button button-quiet button-sm" type="button" id="add-target-identifier"><span class="plus">+</span> Add identifier</button></div>
+          <div id="target-identifiers-container" class="identifiers-list"></div>
+        </div>
+        <fieldset class="form-field span-two relationship-field"><legend>Connected to <span class="optional">Target entities only</span></legend><div id="target-relationship-options" class="relationship-options"></div></fieldset>
+      </div>
+      <div class="dialog-actions"><button class="button button-quiet close-target-dialog" type="button">Cancel</button><button class="button button-primary" type="submit">Save target entity</button></div>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -213,7 +213,7 @@ function setView(view) {
   state.view = view;
   elements.viewPanels.forEach((panel) => { panel.hidden = panel.id !== `view-${view}`; });
   elements.navLinks.forEach((link) => link.classList.toggle("active", link.dataset.view === view));
-  elements.pageCrumb.textContent = ({ overview: "Overview", topology: "Topology", inventory: "Inventory", network: "Network & VLANs" })[view];
+  elements.pageCrumb.textContent = ({ overview: "Overview", topology: "Topology", inventory: "Inventory", network: "Network & VLANs", migration: "Migration Planning" })[view];
   if (view === "topology") requestAnimationFrame(drawConnections);
 }
 

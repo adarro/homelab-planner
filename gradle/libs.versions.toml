@@ -3,6 +3,7 @@ kotlin = "2.4.21"
 spring-boot = "3.5.7"
 spring-dependency-management = "1.1.7"
 dokka = "2.0.0"
+playwright = "1.65.1"
 
 [libraries]
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
@@ -14,6 +15,7 @@ spring-context = { module = "org.springframework:spring-context" }
 spring-jdbc = { module = "org.springframework:spring-jdbc" }
 jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
 h2 = { module = "com.h2database:h2" }
+playwright-java = { module = "com.microsoft.playwright:playwright", version.ref = "playwright" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
