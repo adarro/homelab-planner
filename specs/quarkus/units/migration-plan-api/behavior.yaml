@@ -1,38 +1,38 @@
 unit: migration-plan-api
 side_effects:
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:21
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:21
     effect: "Create captures a point-in-time copy of all current entities and creates one undecided MigrationDecision per snapshot entity."
     must_preserve: true
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:102
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:102
     effect: "Refresh replaces Current with a new inventory snapshot, updates capturedAt, preserves decisions for IDs still present, and returns the plan to DRAFT."
     must_preserve: true
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:116
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:116
     effect: "Deleting a plan removes only the plan record; it does not delete inventory entities."
     must_preserve: true
 branches:
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:21
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:21
     condition: "A plan is created."
     behavior: "Trim name/description; capture Current snapshot; leave Target empty and status DRAFT."
     must_preserve: true
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:34
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:34
     condition: "An update requests READY while readiness issues remain."
     behavior: "Reject the update; every Current item needs a disposition, mapped Target references must exist, and Target VLAN/link rules must pass."
     must_preserve: true
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:140
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:140
     condition: "A Current item is KEEP or MOVE."
     behavior: "Require exactly one Target entity mapping."
     must_preserve: true
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:140
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:140
     condition: "A Current item is REPLACE."
     behavior: "Require at least one Target replacement mapping."
     must_preserve: true
 error_paths:
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:34
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:34
     trigger: "Plan name, description, Target entity, Current decision, or Ready validation is invalid."
     outcome: "Throw IllegalArgumentException; the API maps it to HTTP 400 with an ApiError message."
     contract: "ApiError {message: string}"
     must_preserve: true
-  - source_loc: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt:122
+  - source_loc: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt:122
     trigger: "The requested plan ID does not exist."
     outcome: "Throw MigrationPlanNotFoundException; the API maps it to HTTP 404 with an ApiError message."
     contract: "ApiError {message: string}"

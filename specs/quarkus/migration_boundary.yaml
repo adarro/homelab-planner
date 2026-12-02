@@ -7,27 +7,27 @@ user_intent:
   cleanup_required: false
 strategy: phased
 runtime_reachable:
-  - web/src/main/java/dev/homelab/web/HomelabApplication.java
-  - web/src/main/java/dev/homelab/web/LabEntityController.java
-  - web/src/main/java/dev/homelab/web/MigrationPlanController.java
-  - web/src/main/java/dev/homelab/web/DiscoveryController.java
-  - web/src/main/java/dev/homelab/web/ApiExceptionHandler.java
-  - web/src/main/java/dev/homelab/web/DemoData.java
-  - web/src/main/java/dev/homelab/web/SystemNetworkDiscoveryProvider.java
-  - application/src/main/kotlin/dev/homelab/application/LabEntityService.kt
-  - application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt
-  - application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt
-  - application/src/main/kotlin/dev/homelab/application/DiscoveryModels.kt
-  - application/src/main/kotlin/dev/homelab/application/NetworkSubnet.kt
-  - domain/src/main/kotlin/dev/homelab/domain/LabEntity.kt
-  - domain/src/main/kotlin/dev/homelab/domain/MigrationPlan.kt
-  - domain/src/main/kotlin/dev/homelab/domain/LabEntityRepository.kt
-  - domain/src/main/kotlin/dev/homelab/domain/MigrationPlanRepository.kt
-  - persistence/src/main/java/dev/homelab/persistence/JdbcLabEntityRepository.java
-  - persistence/src/main/java/dev/homelab/persistence/JdbcMigrationPlanRepository.java
-  - persistence/src/main/java/dev/homelab/persistence/JacksonConfig.java
-  - persistence/src/main/java/dev/homelab/persistence/IdentifiersDeserializer.java
-  - persistence/src/main/java/dev/homelab/persistence/PricingLinkDeserializer.java
+  - web/src/main/java/io/truthencode/homelab/web/HomelabApplication.java
+  - web/src/main/java/io/truthencode/homelab/web/LabEntityController.java
+  - web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java
+  - web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java
+  - web/src/main/java/io/truthencode/homelab/web/ApiExceptionHandler.java
+  - web/src/main/java/io/truthencode/homelab/web/DemoData.java
+  - web/src/main/java/io/truthencode/homelab/web/SystemNetworkDiscoveryProvider.java
+  - application/src/main/kotlin/io/truthencode/homelab/application/LabEntityService.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/DiscoveryService.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/DiscoveryModels.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/NetworkSubnet.kt
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntity.kt
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/MigrationPlan.kt
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntityRepository.kt
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/MigrationPlanRepository.kt
+  - persistence/src/main/java/io/truthencode/homelab/persistence/JdbcLabEntityRepository.java
+  - persistence/src/main/java/io/truthencode/homelab/persistence/JdbcMigrationPlanRepository.java
+  - persistence/src/main/java/io/truthencode/homelab/persistence/JacksonConfig.java
+  - persistence/src/main/java/io/truthencode/homelab/persistence/IdentifiersDeserializer.java
+  - persistence/src/main/java/io/truthencode/homelab/persistence/PricingLinkDeserializer.java
   - persistence/src/main/resources/schema.sql
   - web/src/main/resources/application.properties
   - web/src/main/resources/static/index.html
@@ -35,25 +35,25 @@ runtime_reachable:
   - web/src/main/resources/static/migration.js
   - web/src/main/resources/static/styles.css
 must_rewrite:
-  - path: web/src/main/java/dev/homelab/web/HomelabApplication.java
+  - path: web/src/main/java/io/truthencode/homelab/web/HomelabApplication.java
     reason: "Replace Spring Boot application bootstrap with the Quarkus runtime entry configuration."
-  - path: web/src/main/java/dev/homelab/web/LabEntityController.java
+  - path: web/src/main/java/io/truthencode/homelab/web/LabEntityController.java
     reason: "Replace Spring MVC route and request binding with Quarkus REST while retaining the entity API contract."
-  - path: web/src/main/java/dev/homelab/web/MigrationPlanController.java
+  - path: web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java
     reason: "Replace Spring MVC route and request binding with Quarkus REST while retaining the migration-plan API contract."
-  - path: web/src/main/java/dev/homelab/web/DiscoveryController.java
+  - path: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java
     reason: "Replace Spring MVC and Spring transaction wiring while retaining discovery routes and atomic apply behavior."
-  - path: web/src/main/java/dev/homelab/web/ApiExceptionHandler.java
+  - path: web/src/main/java/io/truthencode/homelab/web/ApiExceptionHandler.java
     reason: "Replace Spring exception advice/status annotations with Jakarta REST exception mappers."
-  - path: web/src/main/java/dev/homelab/web/DemoData.java
+  - path: web/src/main/java/io/truthencode/homelab/web/DemoData.java
     reason: "Replace Spring bean declarations and ApplicationRunner with CDI and a Quarkus startup hook."
-  - path: web/src/main/java/dev/homelab/web/SystemNetworkDiscoveryProvider.java
+  - path: web/src/main/java/io/truthencode/homelab/web/SystemNetworkDiscoveryProvider.java
     reason: "Replace Spring component discovery with CDI; preserve the JmDNS implementation."
-  - path: persistence/src/main/java/dev/homelab/persistence/JdbcLabEntityRepository.java
+  - path: persistence/src/main/java/io/truthencode/homelab/persistence/JdbcLabEntityRepository.java
     reason: "Replace Spring JdbcTemplate with the Quarkus-managed JDBC datasource."
-  - path: persistence/src/main/java/dev/homelab/persistence/JdbcMigrationPlanRepository.java
+  - path: persistence/src/main/java/io/truthencode/homelab/persistence/JdbcMigrationPlanRepository.java
     reason: "Replace Spring JdbcTemplate with the Quarkus-managed JDBC datasource."
-  - path: persistence/src/main/java/dev/homelab/persistence/JacksonConfig.java
+  - path: persistence/src/main/java/io/truthencode/homelab/persistence/JacksonConfig.java
     reason: "Replace Spring @Configuration/@Bean registration with Quarkus Jackson customization."
   - path: web/src/main/resources/application.properties
     reason: "Translate Spring datasource, SQL initialization, Jackson, error, and Actuator settings to Quarkus configuration."
@@ -63,34 +63,34 @@ must_rewrite:
     reason: "Remove Spring JDBC/context dependencies and add the target JDBC integration."
   - path: build-logic/src/main/kotlin/homelab.java-conventions.gradle.kts
     reason: "Remove Spring Boot BOM coupling from the Java convention used by the target persistence module."
-  - path: web/src/test/java/dev/homelab/web/DiscoveryControllerTest.java
+  - path: web/src/test/java/io/truthencode/homelab/web/DiscoveryControllerTest.java
     reason: "Replace Spring MockMvc/context tests with Quarkus HTTP tests and retain rollback assertions."
-  - path: web/src/test/java/dev/homelab/web/LabEntityControllerTest.java
+  - path: web/src/test/java/io/truthencode/homelab/web/LabEntityControllerTest.java
     reason: "Replace Spring MockMvc/context tests with Quarkus HTTP tests."
-  - path: web/src/test/java/dev/homelab/web/MigrationPlanControllerTest.java
+  - path: web/src/test/java/io/truthencode/homelab/web/MigrationPlanControllerTest.java
     reason: "Replace Spring MockMvc/context tests with Quarkus HTTP tests."
-  - path: web/src/test/java/dev/homelab/web/SerializationTest.java
+  - path: web/src/test/java/io/truthencode/homelab/web/SerializationTest.java
     reason: "Register the target Jackson customizer and preserve current/legacy payload tests."
-  - path: web/src/test/java/dev/homelab/web/DynamicDiscoverySmokeTest.java
+  - path: web/src/test/java/io/truthencode/homelab/web/DynamicDiscoverySmokeTest.java
     reason: "Replace Spring random-port test bootstrap and datasource properties with target test configuration."
-  - path: web/src/test/java/dev/homelab/web/MigrationPlanningSmokeTest.java
+  - path: web/src/test/java/io/truthencode/homelab/web/MigrationPlanningSmokeTest.java
     reason: "Replace Spring random-port test bootstrap and datasource properties with target test configuration."
 copy_as_is:
-  - domain/src/main/kotlin/dev/homelab/domain/LabEntity.kt
-  - domain/src/main/kotlin/dev/homelab/domain/MigrationPlan.kt
-  - domain/src/main/kotlin/dev/homelab/domain/LabEntityRepository.kt
-  - domain/src/main/kotlin/dev/homelab/domain/MigrationPlanRepository.kt
-  - application/src/main/kotlin/dev/homelab/application/LabEntityService.kt
-  - application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt
-  - application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt
-  - application/src/main/kotlin/dev/homelab/application/DiscoveryModels.kt
-  - application/src/main/kotlin/dev/homelab/application/NetworkSubnet.kt
-  - application/src/test/kotlin/dev/homelab/application/
-  - persistence/src/main/java/dev/homelab/persistence/IdentifiersDeserializer.java
-  - persistence/src/main/java/dev/homelab/persistence/PricingLinkDeserializer.java
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntity.kt
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/MigrationPlan.kt
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntityRepository.kt
+  - domain/src/main/kotlin/io/truthencode/homelab/domain/MigrationPlanRepository.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/LabEntityService.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/DiscoveryService.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/DiscoveryModels.kt
+  - application/src/main/kotlin/io/truthencode/homelab/application/NetworkSubnet.kt
+  - application/src/test/kotlin/io/truthencode/homelab/application/
+  - persistence/src/main/java/io/truthencode/homelab/persistence/IdentifiersDeserializer.java
+  - persistence/src/main/java/io/truthencode/homelab/persistence/PricingLinkDeserializer.java
   - persistence/src/main/resources/schema.sql
-  - web/src/main/java/dev/homelab/web/ApiError.java
-  - web/src/main/java/dev/homelab/web/DiscoveryUnavailableException.java
+  - web/src/main/java/io/truthencode/homelab/web/ApiError.java
+  - web/src/main/java/io/truthencode/homelab/web/DiscoveryUnavailableException.java
   - web/src/main/resources/static/
 legacy_allowed_to_remain:
   - build-logic/src/main/kotlin/homelab.spring-boot-conventions.gradle.kts

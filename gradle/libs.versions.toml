@@ -5,6 +5,11 @@ jackson3 = "3.1.8"
 dokka = "2.2.0"
 playwright = "1.65.1"
 jmdns = "3.6.1"
+spotless-plugin = "7.0.2"
+nullaway-gradle = "3.2.0"
+errorprone-plugin = "5.1.1"
+diktat = "2.0.0"
+google-java-format = "1.36.1"
 
 [libraries]
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "jackson3" }
@@ -27,3 +32,6 @@ rest-assured = { module = "io.rest-assured:rest-assured" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 quarkus = { id = "io.quarkus", version.ref = "quarkus" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless-plugin" }
+nullaway = { id = "net.ltgt.nullaway", version.ref = "nullaway-gradle" }
+errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }

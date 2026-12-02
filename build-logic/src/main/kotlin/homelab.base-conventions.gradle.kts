@@ -1,8 +1,9 @@
 plugins {
     base
+    id("code-quality")
 }
 
-group = "dev.homelab"
+group = "io.truthencode"
 version = "0.1.0"
 
 repositories {

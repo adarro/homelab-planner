@@ -2,19 +2,19 @@ unit: migration-plan-api
 bindings:
   - type: route-declaration
     name: "@RestController + @RequestMapping(\"/api/migration-plans\")"
-    source_loc: web/src/main/java/dev/homelab/web/MigrationPlanController.java:20
-    target: "dev.homelab.web.MigrationPlanController"
+    source_loc: web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java:20
+    target: "io.truthencode.homelab.web.MigrationPlanController"
     must_appear_in_target: true
     notes: "Replace Spring MVC route binding with Quarkus REST and preserve the existing paths."
   - type: route-declaration
     name: "GET, POST, PUT, DELETE and POST refresh-current mappings"
-    source_loc: web/src/main/java/dev/homelab/web/MigrationPlanController.java:29
+    source_loc: web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java:29
     target: "list, get, create, update, refreshCurrent, and delete resource methods"
     must_appear_in_target: true
     notes: "POST create returns 201; DELETE returns 204; other operations return the current JSON payload."
   - type: di-registration
     name: "Constructor-injected MigrationPlanService"
-    source_loc: web/src/main/java/dev/homelab/web/MigrationPlanController.java:23
+    source_loc: web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java:23
     target: "MigrationPlanController"
     must_appear_in_target: true
     notes: "Register the service and JDBC plan repository with CDI."

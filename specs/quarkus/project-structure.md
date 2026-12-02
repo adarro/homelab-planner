@@ -21,7 +21,7 @@ module contains four static UI assets: `index.html`, `app.js`,
 
 ## Runtime shape
 
-`web/src/main/java/dev/homelab/web/HomelabApplication.java` is the Spring Boot
+`web/src/main/java/io/truthencode/homelab/web/HomelabApplication.java` is the Spring Boot
 entry point. `DemoData.java` defines the application services and repositories
 as Spring beans and seeds demo inventory on startup if the entity store is
 empty. The `web` module depends on `domain`, `application`, and `persistence`.

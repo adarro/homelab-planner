@@ -1,7 +1,7 @@
 modules:
   - name: lab-entity-service
     kind: utility
-    source_loc: application/src/main/kotlin/dev/homelab/application/LabEntityService.kt:9
+    source_loc: application/src/main/kotlin/io/truthencode/homelab/application/LabEntityService.kt:9
     used_by_units: [entity-api, discovery-api]
     fields:
       - name: list
@@ -21,7 +21,7 @@ modules:
 
   - name: lab-entity-model
     kind: dto
-    source_loc: domain/src/main/kotlin/dev/homelab/domain/LabEntity.kt:133
+    source_loc: domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntity.kt:133
     used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
     fields:
       - name: id
@@ -57,7 +57,7 @@ modules:
 
   - name: lab-entity-repository-port
     kind: utility
-    source_loc: domain/src/main/kotlin/dev/homelab/domain/LabEntityRepository.kt:3
+    source_loc: domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntityRepository.kt:3
     used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
     fields:
       - name: findAll
@@ -75,7 +75,7 @@ modules:
 
   - name: jdbc-entity-adapter
     kind: store
-    source_loc: persistence/src/main/java/dev/homelab/persistence/JdbcLabEntityRepository.java:13
+    source_loc: persistence/src/main/java/io/truthencode/homelab/persistence/JdbcLabEntityRepository.java:13
     used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
     fields:
       - name: findAll
@@ -93,7 +93,7 @@ modules:
 
   - name: startup-and-bean-wiring
     kind: config
-    source_loc: web/src/main/java/dev/homelab/web/DemoData.java:23
+    source_loc: web/src/main/java/io/truthencode/homelab/web/DemoData.java:23
     used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
     fields:
       - name: labEntityService
@@ -111,7 +111,7 @@ modules:
 
   - name: api-error-mapping
     kind: config
-    source_loc: web/src/main/java/dev/homelab/web/ApiExceptionHandler.java:11
+    source_loc: web/src/main/java/io/truthencode/homelab/web/ApiExceptionHandler.java:11
     used_by_units: [entity-api, migration-plan-api, discovery-api]
     fields:
       - name: notFound
@@ -129,7 +129,7 @@ modules:
 
   - name: jackson-compatibility
     kind: config
-    source_loc: persistence/src/main/java/dev/homelab/persistence/JacksonConfig.java:12
+    source_loc: persistence/src/main/java/io/truthencode/homelab/persistence/JacksonConfig.java:12
     used_by_units: [entity-api, migration-plan-api, discovery-api, application-startup]
     fields:
       - name: pricingLinkJacksonModule

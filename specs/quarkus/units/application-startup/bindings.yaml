@@ -2,13 +2,13 @@ unit: application-startup
 bindings:
   - type: annotation
     name: "@SpringBootApplication"
-    source_loc: web/src/main/java/dev/homelab/web/HomelabApplication.java:6
+    source_loc: web/src/main/java/io/truthencode/homelab/web/HomelabApplication.java:6
     target: "Quarkus application bootstrap"
     must_appear_in_target: true
     notes: "Replace Spring Boot startup and component scanning with the Quarkus application runtime."
   - type: convention
     name: "@Configuration, @Bean, ApplicationRunner"
-    source_loc: web/src/main/java/dev/homelab/web/DemoData.java:23
+    source_loc: web/src/main/java/io/truthencode/homelab/web/DemoData.java:23
     target: "CDI service/repository registration and Quarkus startup lifecycle hook"
     must_appear_in_target: true
     notes: "Keep constructor dependencies explicit and seed only an empty entity repository."

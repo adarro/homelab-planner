@@ -1,10 +1,10 @@
 unit: application-startup
 side_effects:
-  - source_loc: web/src/main/java/dev/homelab/web/DemoData.java:42
+  - source_loc: web/src/main/java/io/truthencode/homelab/web/DemoData.java:42
     effect: "When the entity repository is empty, persist the configured sample inventory and network segments during application startup."
     must_preserve: true
 branches:
-  - source_loc: web/src/main/java/dev/homelab/web/DemoData.java:43
+  - source_loc: web/src/main/java/io/truthencode/homelab/web/DemoData.java:43
     condition: "repository.findAll() is empty."
     behavior: "Save the demo entities; otherwise leave existing inventory unchanged."
     must_preserve: true

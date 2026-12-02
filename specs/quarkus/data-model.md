@@ -20,7 +20,7 @@ relationships are declared; relationships are stored inside JSON payloads.
 
 ### `LabEntity`
 
-Defined in `domain/src/main/kotlin/dev/homelab/domain/LabEntity.kt:133`.
+Defined in `domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntity.kt:133`.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ BigDecimal?`.
 
 ### `MigrationPlan`
 
-Defined in `domain/src/main/kotlin/dev/homelab/domain/MigrationPlan.kt:27`.
+Defined in `domain/src/main/kotlin/io/truthencode/homelab/domain/MigrationPlan.kt:27`.
 
 | Field | Type | Notes |
 | --- | --- | --- |

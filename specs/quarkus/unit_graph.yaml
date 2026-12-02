@@ -3,13 +3,13 @@ units:
     trigger: api
     trigger_detail: "HTTP routes /api/entities: GET collection, GET /{id}, POST, PUT /{id}, DELETE /{id}"
     source_anchors:
-      - path: web/src/main/java/dev/homelab/web/LabEntityController.java
+      - path: web/src/main/java/io/truthencode/homelab/web/LabEntityController.java
         line: 20
     exported_signature: []
     dynamic_entrypoints:
-      - target: dev.homelab.web.LabEntityController
+      - target: io.truthencode.homelab.web.LabEntityController
         mechanism: annotation-scan
-        source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:20
+        source_loc: web/src/main/java/io/truthencode/homelab/web/LabEntityController.java:20
     depends_on: []
     shared_refs:
       - module: lab-entity-service
@@ -31,19 +31,19 @@ units:
     trigger: api
     trigger_detail: "HTTP routes /api/migration-plans: GET collection, GET /{id}, POST, PUT /{id}, POST /{id}/refresh-current, DELETE /{id}"
     source_anchors:
-      - path: web/src/main/java/dev/homelab/web/MigrationPlanController.java
+      - path: web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java
         line: 21
-      - path: application/src/main/kotlin/dev/homelab/application/MigrationPlanService.kt
+      - path: application/src/main/kotlin/io/truthencode/homelab/application/MigrationPlanService.kt
         line: 17
-      - path: domain/src/main/kotlin/dev/homelab/domain/MigrationPlan.kt
+      - path: domain/src/main/kotlin/io/truthencode/homelab/domain/MigrationPlan.kt
         line: 19
-      - path: persistence/src/main/java/dev/homelab/persistence/JdbcMigrationPlanRepository.java
+      - path: persistence/src/main/java/io/truthencode/homelab/persistence/JdbcMigrationPlanRepository.java
         line: 13
     exported_signature: []
     dynamic_entrypoints:
-      - target: dev.homelab.web.MigrationPlanController
+      - target: io.truthencode.homelab.web.MigrationPlanController
         mechanism: annotation-scan
-        source_loc: web/src/main/java/dev/homelab/web/MigrationPlanController.java:21
+        source_loc: web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java:21
     depends_on: []
     shared_refs:
       - module: lab-entity-model
@@ -63,22 +63,22 @@ units:
     trigger: api
     trigger_detail: "HTTP routes /api/discovery/methods, /interfaces, /runs, and /apply"
     source_anchors:
-      - path: web/src/main/java/dev/homelab/web/DiscoveryController.java
+      - path: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java
         line: 21
-      - path: application/src/main/kotlin/dev/homelab/application/DiscoveryService.kt
+      - path: application/src/main/kotlin/io/truthencode/homelab/application/DiscoveryService.kt
         line: 20
-      - path: application/src/main/kotlin/dev/homelab/application/DiscoveryModels.kt
+      - path: application/src/main/kotlin/io/truthencode/homelab/application/DiscoveryModels.kt
         line: 26
-      - path: web/src/main/java/dev/homelab/web/SystemNetworkDiscoveryProvider.java
+      - path: web/src/main/java/io/truthencode/homelab/web/SystemNetworkDiscoveryProvider.java
         line: 27
     exported_signature: []
     dynamic_entrypoints:
-      - target: dev.homelab.web.DiscoveryController
+      - target: io.truthencode.homelab.web.DiscoveryController
         mechanism: annotation-scan
-        source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:20
-      - target: dev.homelab.web.SystemNetworkDiscoveryProvider
+        source_loc: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:20
+      - target: io.truthencode.homelab.web.SystemNetworkDiscoveryProvider
         mechanism: di
-        source_loc: web/src/main/java/dev/homelab/web/SystemNetworkDiscoveryProvider.java:26
+        source_loc: web/src/main/java/io/truthencode/homelab/web/SystemNetworkDiscoveryProvider.java:26
     depends_on: []
     shared_refs:
       - module: lab-entity-service
@@ -100,13 +100,13 @@ units:
     trigger: job
     trigger_detail: "Application startup: initialize schema and seed demo entities only when the entity repository is empty"
     source_anchors:
-      - path: web/src/main/java/dev/homelab/web/HomelabApplication.java
+      - path: web/src/main/java/io/truthencode/homelab/web/HomelabApplication.java
         line: 7
     exported_signature: []
     dynamic_entrypoints:
-      - target: dev.homelab.web.DemoData.seedDemoData
+      - target: io.truthencode.homelab.web.DemoData.seedDemoData
         mechanism: convention
-        source_loc: web/src/main/java/dev/homelab/web/DemoData.java:42
+        source_loc: web/src/main/java/io/truthencode/homelab/web/DemoData.java:42
     depends_on: []
     shared_refs:
       - module: lab-entity-model

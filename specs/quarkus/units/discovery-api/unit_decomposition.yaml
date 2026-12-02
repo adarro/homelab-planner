@@ -1,7 +1,7 @@
 unit: discovery-api
 commit: false
 candidate_splits:
-  - id: web/src/main/java/dev/homelab/web/DiscoveryController.java:38
+  - id: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:38
     drivers: [concern_split]
     rationale: >
       Discovery observation endpoints return catalog/interface/run data, while
@@ -9,5 +9,5 @@ candidate_splits:
       consider separate resource units, but the shared workflow and current
       service boundary should be evaluated before committing a split.
     source_slice:
-      file: web/src/main/java/dev/homelab/web/DiscoveryController.java
+      file: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java
       lines: [28, 46]

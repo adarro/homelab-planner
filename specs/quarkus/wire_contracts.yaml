@@ -3,7 +3,7 @@ contracts:
     unit: entity-api
     type: rest
     stability: frozen
-    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:20
+    source_loc: web/src/main/java/io/truthencode/homelab/web/LabEntityController.java:20
     contract:
       method: "GET, POST, PUT, DELETE"
       path: "/api/entities and /api/entities/{id}"
@@ -17,7 +17,7 @@ contracts:
     semantic_divergence:
       - field: "identifiers and pricingLinks"
         issue: "Persisted data accepts both object values and legacy string values; keep the two custom deserializers registered."
-        source_loc: persistence/src/main/java/dev/homelab/persistence/IdentifiersDeserializer.java:12
+        source_loc: persistence/src/main/java/io/truthencode/homelab/persistence/IdentifiersDeserializer.java:12
       - field: "dates"
         issue: "The current Jackson setting serializes date/time values as strings rather than numeric timestamps."
         source_loc: web/src/main/resources/application.properties:6
@@ -26,7 +26,7 @@ contracts:
     unit: migration-plan-api
     type: rest
     stability: frozen
-    source_loc: web/src/main/java/dev/homelab/web/MigrationPlanController.java:21
+    source_loc: web/src/main/java/io/truthencode/homelab/web/MigrationPlanController.java:21
     contract:
       method: "GET, POST, PUT, DELETE"
       path: "/api/migration-plans, /api/migration-plans/{id}, /api/migration-plans/{id}/refresh-current"
@@ -40,13 +40,13 @@ contracts:
     semantic_divergence:
       - field: "capturedAt and plannedRetirementDate"
         issue: "Instant and LocalDate values are JSON strings under the current Jackson configuration."
-        source_loc: domain/src/main/kotlin/dev/homelab/domain/MigrationPlan.kt:27
+        source_loc: domain/src/main/kotlin/io/truthencode/homelab/domain/MigrationPlan.kt:27
 
   - name: "Network discovery REST API"
     unit: discovery-api
     type: rest
     stability: frozen
-    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:20
+    source_loc: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:20
     contract:
       method: "GET, POST"
       path: "/api/discovery/methods, /api/discovery/interfaces, /api/discovery/runs, /api/discovery/apply"
@@ -60,7 +60,7 @@ contracts:
     semantic_divergence:
       - field: "apply"
         issue: "A later invalid decision rolls back earlier writes in the same request; a per-decision or non-transactional implementation changes the contract."
-        source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:43
+        source_loc: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:43
 
   - name: "Actuator shutdown operation"
     unit: actuator-shutdown

@@ -2,19 +2,19 @@ unit: entity-api
 bindings:
   - type: route-declaration
     name: "@RestController + @RequestMapping(\"/api/entities\")"
-    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:19
-    target: "dev.homelab.web.LabEntityController"
+    source_loc: web/src/main/java/io/truthencode/homelab/web/LabEntityController.java:19
+    target: "io.truthencode.homelab.web.LabEntityController"
     must_appear_in_target: true
     notes: "Replace Spring MVC with Quarkus REST/Jakarta REST while preserving the collection/item routes and HTTP statuses."
   - type: route-declaration
     name: "@GetMapping, @PostMapping, @PutMapping, @DeleteMapping"
-    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:28
+    source_loc: web/src/main/java/io/truthencode/homelab/web/LabEntityController.java:28
     target: "list, get, create, update, and delete resource methods"
     must_appear_in_target: true
     notes: "POST returns 201; DELETE returns 204; GET/PUT return JSON entities."
   - type: di-registration
     name: "Constructor-injected LabEntityService"
-    source_loc: web/src/main/java/dev/homelab/web/LabEntityController.java:22
+    source_loc: web/src/main/java/io/truthencode/homelab/web/LabEntityController.java:22
     target: "LabEntityController"
     must_appear_in_target: true
     notes: "Register application services and repository adapters through CDI; keep business service framework-independent."

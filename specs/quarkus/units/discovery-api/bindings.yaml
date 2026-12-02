@@ -2,31 +2,31 @@ unit: discovery-api
 bindings:
   - type: route-declaration
     name: "@RestController + @RequestMapping(\"/api/discovery\")"
-    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:19
-    target: "dev.homelab.web.DiscoveryController"
+    source_loc: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:19
+    target: "io.truthencode.homelab.web.DiscoveryController"
     must_appear_in_target: true
     notes: "Replace Spring MVC with Quarkus REST; retain all four routes."
   - type: route-declaration
     name: "GET /methods, GET /interfaces, POST /runs, POST /apply"
-    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:28
+    source_loc: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:28
     target: "methods, interfaces, discover, and apply resource methods"
     must_appear_in_target: true
     notes: "Keep request/response field names and status/error contracts."
   - type: di-registration
     name: "@Component NetworkDiscoveryProvider implementation"
-    source_loc: web/src/main/java/dev/homelab/web/SystemNetworkDiscoveryProvider.java:26
+    source_loc: web/src/main/java/io/truthencode/homelab/web/SystemNetworkDiscoveryProvider.java:26
     target: "SystemNetworkDiscoveryProvider"
     must_appear_in_target: true
     notes: "Use CDI bean discovery; preserve JmDNS interface binding and bounded lookup behavior."
   - type: di-registration
     name: "Constructor-injected DiscoveryService"
-    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:22
+    source_loc: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:22
     target: "DiscoveryController"
     must_appear_in_target: true
     notes: "Register DiscoveryService and its repository/provider dependencies with CDI."
   - type: annotation
     name: "@Transactional on apply"
-    source_loc: web/src/main/java/dev/homelab/web/DiscoveryController.java:43
+    source_loc: web/src/main/java/io/truthencode/homelab/web/DiscoveryController.java:43
     target: "The complete discovery apply use case"
     must_appear_in_target: true
     notes: "Transaction must span every decision so a later invalid item rolls back earlier writes."

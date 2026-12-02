@@ -8,7 +8,7 @@
 
 ## Scope Baseline
 
-- **Discovery method**: Reviewed the feature request and the existing project overview and inventory entity model in [README.md](../../README.md) and [LabEntity.kt](../../domain/src/main/kotlin/dev/homelab/domain/LabEntity.kt).
+- **Discovery method**: Reviewed the feature request and the existing project overview and inventory entity model in [README.md](../../README.md) and [LabEntity.kt](../../domain/src/main/kotlin/io/truthencode/homelab/domain/LabEntity.kt).
 - **Total items discovered**: 6 feature areas in the request: network discovery, matching, discovery-method selection, mDNS/smart-home discovery, VLAN identification, and VLAN subnet data.
 - **Items in scope**: All 6 areas. The feature discovers and presents candidates, supports matching against inventory, and only changes inventory after user review. It does not configure network equipment or claim to identify VLAN IDs that are not observable.
 
