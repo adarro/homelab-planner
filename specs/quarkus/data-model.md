@@ -40,6 +40,10 @@ Defined in `domain/src/main/kotlin/dev/homelab/domain/LabEntity.kt:133`.
 
 `LabEntityInput` has the same user-editable fields except for `id`.
 `Identifiers` stores `id: IdType`, `name: String?`, and `port: Int?`.
+`IdType.SERIAL_NUMBER` represents an opaque, non-empty vendor- or
+product-specific entity identifier. mDNS TXT properties named `serial`,
+`serialNo`, or `serialNumber` (case- and separator-insensitive) are imported
+as serial-number identifiers when present.
 `PricingLink` stores `url: String`, `title: String?`, and `price:
 BigDecimal?`.
 

@@ -70,6 +70,7 @@ class LabEntityServiceTest {
             identifiers = listOf(
                 Identifiers(IdType.IP4_ADDRESS, " 192.168.1.100 ", 8080),
                 Identifiers(IdType.INTERNAL, "  host.local  "),
+                Identifiers(IdType.SERIAL_NUMBER, " SN /#123 "),
                 Identifiers(IdType.EXTERNAL, "   ", 443),
                 Identifiers(IdType.MDNS, null, 80)
             )
@@ -77,7 +78,8 @@ class LabEntityServiceTest {
 
         assertEquals(listOf(
             Identifiers(IdType.IP4_ADDRESS, "192.168.1.100", 8080),
-            Identifiers(IdType.INTERNAL, "host.local", null)
+            Identifiers(IdType.INTERNAL, "host.local", null),
+            Identifiers(IdType.SERIAL_NUMBER, "SN /#123", null)
         ), entityWithIdentifiers.identifiers)
     }
 
@@ -93,6 +95,17 @@ class LabEntityServiceTest {
             service.create(input.copy(
                 identifiers = listOf(Identifiers(IdType.IP4_ADDRESS, "192.168.1.100", 70000))
             ))
+        }
+    }
+
+    @Test
+    fun `create rejects a missing or blank serial number`() {
+        listOf(null, "", "   ").forEach { serialNumber ->
+            assertFailsWith<IllegalArgumentException> {
+                service.create(input.copy(
+                    identifiers = listOf(Identifiers(IdType.SERIAL_NUMBER, serialNumber))
+                ))
+            }
         }
     }
 

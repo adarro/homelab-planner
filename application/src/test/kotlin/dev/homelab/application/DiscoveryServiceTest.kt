@@ -107,6 +107,21 @@ class DiscoveryServiceTest {
     }
 
     @Test
+    fun `discovery matches an advertised serial number`() {
+        val existing = repository.save(entity(
+            id = "ha",
+            name = "Home Assistant",
+            identifiers = listOf(Identifiers(IdType.SERIAL_NUMBER, "SN-123"))
+        ))
+        provider.records = listOf(record.copy(properties = mapOf("serial_number" to "SN-123")))
+
+        val result = service.discover(DiscoveryRunRequest("eth0", "192.168.20.5", listOf("MDNS"), true))
+
+        assertEquals(existing.id, result.findings.single().matchedEntityId)
+        assertTrue(result.findings.single().matchEvidence.contains("Serial number SN-123"))
+    }
+
+    @Test
     fun `system identification is backed by an observed advertisement`() {
         provider.records = listOf(record.copy(
             serviceName = "Hubitat Elevation",
@@ -201,6 +216,19 @@ class DiscoveryServiceTest {
         assertEquals(EntityType.SERVICE, created.type)
         assertTrue(created.identifiers.contains(Identifiers(IdType.IP4_ADDRESS, "192.168.20.20")))
         assertTrue(created.identifiers.contains(Identifiers(IdType.MDNS, "homeassistant.local")))
+    }
+
+    @Test
+    fun `confirmed create stores a serial number advertised by mDNS`() {
+        provider.records = listOf(record.copy(properties = mapOf("serialNumber" to "  SN-123  ")))
+        val finding = service.discover(DiscoveryRunRequest("eth0", "192.168.20.5", listOf("MDNS"), true)).findings.single()
+
+        val result = service.apply(listOf(
+            DiscoveryApplyDecision(action = "CREATE", finding = finding, name = "Living room controller")
+        ))
+
+        val created = repository.findById(result.entityIds.single())!!
+        assertTrue(created.identifiers.contains(Identifiers(IdType.SERIAL_NUMBER, "SN-123")))
     }
 
     private fun entity(

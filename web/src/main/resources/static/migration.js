@@ -457,7 +457,8 @@
       ["INTERNAL", "Internal Hostname"],
       ["EXTERNAL", "External Domain"],
       ["MDNS", "mDNS (.local)"],
-      ["BLUETOOTH", "Bluetooth / MAC"]
+      ["BLUETOOTH", "Bluetooth / MAC"],
+      ["SERIAL_NUMBER", "Serial Number"]
     ].forEach(([value, label]) => typeSelect.append(new Option(label, value, false, identifier.id === value)));
     const nameInput = document.createElement("input");
     nameInput.className = "identifier-input-name";

@@ -51,6 +51,11 @@ enum class IdClass {
      * DNS friendly name such as www.microsoft.com
      */
     HOST_NAME,
+
+    /**
+     * Vendor or product-specific identifier for an entity
+     */
+    SERIAL_NUMBER,
 }
 
 enum class IdType(val idClass: IdClass) {
@@ -113,6 +118,15 @@ enum class IdType(val idClass: IdClass) {
          */
         override fun validationExpression(): Regex {
             return "^[a-zA-Z0-9_.-]+$".toRegex()
+        }
+    },
+
+    /**
+     * Vendor or product-specific serial number
+     */
+    SERIAL_NUMBER(IdClass.SERIAL_NUMBER) {
+        override fun validationExpression(): Regex {
+            return "(?s).+".toRegex()
         }
     };
 

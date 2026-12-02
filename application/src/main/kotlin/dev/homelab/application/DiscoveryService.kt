@@ -156,7 +156,7 @@ class DiscoveryService(
                     val newVlan = if (decision.updateVlan) decision.vlan else current.vlan
                     require(newVlan == null || newVlan in 1..4094) { "VLAN must be between 1 and 4094." }
                     val mergedIdentifiers = (current.identifiers + identifiers(decision.finding))
-                        .distinctBy { "${it.id}:${it.name.orEmpty().lowercase(Locale.ROOT)}" }
+                        .distinctBy { "${it.id}:${normalizeIdentifier(it.id, it.name.orEmpty())}" }
                     entityService.update(
                         current.id,
                         LabEntityInput(
@@ -199,6 +199,7 @@ class DiscoveryService(
             val type = if (IdType.MDNS.validationExpression().matches(host)) IdType.MDNS else IdType.INTERNAL
             add(Identifiers(type, host))
         }
+        serialNumber(finding.properties)?.let { add(Identifiers(IdType.SERIAL_NUMBER, it)) }
     }
 
     private fun addressType(address: String): IdType? {
@@ -249,6 +250,7 @@ class DiscoveryService(
                 val type = if (IdType.MDNS.validationExpression().matches(host)) IdType.MDNS else IdType.INTERNAL
                 add(type to host)
             }
+            serialNumber(record.properties)?.let { add(IdType.SERIAL_NUMBER to it) }
         }
         val matches = linkedMapOf<String, Pair<LabEntity, MutableSet<String>>>()
         entities.forEach { entity ->
@@ -261,6 +263,7 @@ class DiscoveryService(
                     entry.second += when (type) {
                         IdType.BLUETOOTH -> "MAC address $observed"
                         IdType.IP4_ADDRESS, IdType.IP6_ADDRESS -> "IP address $observed"
+                        IdType.SERIAL_NUMBER -> "Serial number $observed"
                         else -> "Hostname $observed"
                     }
                 }
@@ -279,8 +282,17 @@ class DiscoveryService(
                 (it.toInt() and 0xff).toString(16).padStart(2, '0')
             }
         }.getOrDefault(value.substringBefore('%').lowercase(Locale.ROOT))
+        IdType.SERIAL_NUMBER -> value.trim()
         else -> value.trim().trimEnd('.').lowercase(Locale.ROOT)
     }
+
+    private fun serialNumber(properties: Map<String, String>): String? =
+        properties.entries.firstNotNullOfOrNull { (key, value) ->
+            val propertyName = key.filter(Char::isLetterOrDigit).lowercase(Locale.ROOT)
+            value.trim().takeIf {
+                propertyName == "serial" || propertyName == "serialno" || propertyName == "serialnumber"
+            }?.takeIf(String::isNotEmpty)
+        }
 
     private fun matchNetwork(addresses: List<String>, networks: List<LabEntity>): NetworkMatch {
         val matches = networks.filter { entity ->

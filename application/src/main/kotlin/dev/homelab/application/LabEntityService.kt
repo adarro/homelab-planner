@@ -1,5 +1,6 @@
 package dev.homelab.application
 
+import dev.homelab.domain.IdType
 import dev.homelab.domain.LabEntity
 import dev.homelab.domain.LabEntityInput
 import dev.homelab.domain.LabEntityRepository
@@ -12,6 +13,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
         repository.findById(id) ?: throw EntityNotFoundException("No homelab entity exists with id '$id'.")
 
     fun create(input: LabEntityInput): LabEntity {
+        validateSerialNumbers(input)
         val normalized = normalize(input)
         validate(normalized)
         return repository.save(LabEntity(name = normalized.name, type = normalized.type,
@@ -25,6 +27,7 @@ class LabEntityService(private val repository: LabEntityRepository) {
 
     fun update(id: String, input: LabEntityInput): LabEntity {
         get(id)
+        validateSerialNumbers(input)
         val normalized = normalize(input)
         validate(normalized, currentId = id)
         return repository.save(LabEntity(id = id, name = normalized.name, type = normalized.type,
@@ -42,6 +45,16 @@ class LabEntityService(private val repository: LabEntityRepository) {
             .filter { id in it.linksTo }
             .forEach { repository.save(it.copy(linksTo = it.linksTo.filterNot { target -> target == id })) }
         repository.deleteById(id)
+    }
+
+    private fun validateSerialNumbers(input: LabEntityInput) {
+        input.identifiers
+            .filter { it.id == IdType.SERIAL_NUMBER }
+            .forEach {
+                require(!it.name.isNullOrBlank()) {
+                    "Serial number is required when using the serial number identifier."
+                }
+            }
     }
 
     private fun normalize(input: LabEntityInput): LabEntityInput = input.copy(

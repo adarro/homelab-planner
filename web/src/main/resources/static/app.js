@@ -170,7 +170,8 @@ function renderIdentifierRow(identifier = { id: "IP4_ADDRESS", name: "", port: n
     { value: "INTERNAL", label: "Internal Hostname" },
     { value: "EXTERNAL", label: "External Domain" },
     { value: "MDNS", label: "mDNS (.local)" },
-    { value: "BLUETOOTH", label: "Bluetooth / MAC" }
+    { value: "BLUETOOTH", label: "Bluetooth / MAC" },
+    { value: "SERIAL_NUMBER", label: "Serial Number" }
   ];
   idOptions.forEach((opt) => {
     const option = document.createElement("option");
