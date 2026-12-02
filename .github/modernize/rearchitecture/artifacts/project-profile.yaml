@@ -36,12 +36,12 @@ progress_sync:
   execution_completed_time: pending
   validation_start_time: pending
   validation_completed_time: pending
-  total_phases: 5
+  total_phases: 6
   completed_phases: 1
   total_modules: 5
   completed_modules: 0
-  total_tasks: 8
+  total_tasks: 9
+  total_commits: 18
   completed_tasks: 1
-  total_commits: 17
   build_verified: false
   test_verified: false

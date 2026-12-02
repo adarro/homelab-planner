@@ -1,60 +1,84 @@
 package dev.homelab.persistence;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.homelab.domain.MigrationPlan;
 import dev.homelab.domain.MigrationPlanRepository;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
-@Repository
 public class JdbcMigrationPlanRepository implements MigrationPlanRepository {
-    private final JdbcTemplate jdbcTemplate;
+    private final DataSource dataSource;
     private final ObjectMapper objectMapper;
 
-    public JdbcMigrationPlanRepository(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
-        this.jdbcTemplate = jdbcTemplate;
+    public JdbcMigrationPlanRepository(DataSource dataSource, ObjectMapper objectMapper) {
+        this.dataSource = dataSource;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public List<MigrationPlan> findAll() {
-        return jdbcTemplate.query(
-            "select payload from migration_plans order by id",
-            (resultSet, rowNumber) -> decode(resultSet.getString("payload"))
-        );
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("select payload from migration_plans order by id");
+             ResultSet resultSet = statement.executeQuery()) {
+            List<MigrationPlan> plans = new ArrayList<>();
+            while (resultSet.next()) {
+                plans.add(decode(resultSet.getString("payload")));
+            }
+            return plans;
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to read migration plans.", exception);
+        }
     }
 
     @Override
     public MigrationPlan findById(String id) {
-        return jdbcTemplate.query(
-            "select payload from migration_plans where id = ?",
-            (resultSet, rowNumber) -> decode(resultSet.getString("payload")),
-            id
-        ).stream().findFirst().orElse(null);
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("select payload from migration_plans where id = ?")) {
+            statement.setString(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? decode(resultSet.getString("payload")) : null;
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to read migration plan.", exception);
+        }
     }
 
     @Override
     public MigrationPlan save(MigrationPlan plan) {
-        jdbcTemplate.update(
-            "merge into migration_plans (id, payload) key (id) values (?, ?)",
-            plan.getId(),
-            encode(plan)
-        );
-        return plan;
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                 "merge into migration_plans (id, payload) key (id) values (?, ?)")) {
+            statement.setString(1, plan.getId());
+            statement.setString(2, encode(plan));
+            statement.executeUpdate();
+            return plan;
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to save migration plan.", exception);
+        }
     }
 
     @Override
     public void deleteById(String id) {
-        jdbcTemplate.update("delete from migration_plans where id = ?", id);
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("delete from migration_plans where id = ?")) {
+            statement.setString(1, id);
+            statement.executeUpdate();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to delete migration plan.", exception);
+        }
     }
 
     private MigrationPlan decode(String payload) {
         try {
             return objectMapper.readValue(payload, MigrationPlan.class);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Stored migration plan data is invalid.", exception);
         }
     }
@@ -62,7 +86,7 @@ public class JdbcMigrationPlanRepository implements MigrationPlanRepository {
     private String encode(MigrationPlan plan) {
         try {
             return objectMapper.writeValueAsString(plan);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Unable to serialize migration plan.", exception);
         }
     }

@@ -1,9 +1,5 @@
 package dev.homelab.web;
 
-import dev.homelab.application.LabEntityService;
-import dev.homelab.application.MigrationPlanService;
-import dev.homelab.application.DiscoveryService;
-import dev.homelab.application.NetworkDiscoveryProvider;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
 import dev.homelab.domain.IdType;
@@ -11,38 +7,35 @@ import dev.homelab.domain.Identifiers;
 import dev.homelab.domain.ImplementationState;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityRepository;
-import dev.homelab.domain.MigrationPlanRepository;
 import dev.homelab.domain.PricingLink;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import io.quarkus.runtime.StartupEvent;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 
-@Configuration
+@ApplicationScoped
 public class DemoData {
-    @Bean
-    public LabEntityService labEntityService(LabEntityRepository repository) {
-        return new LabEntityService(repository);
+    private final DataSource dataSource;
+    private final LabEntityRepository repository;
+
+    @Inject
+    public DemoData(DataSource dataSource, LabEntityRepository repository) {
+        this.dataSource = dataSource;
+        this.repository = repository;
     }
 
-    @Bean
-    public MigrationPlanService migrationPlanService(MigrationPlanRepository planRepository, LabEntityRepository entityRepository) {
-        return new MigrationPlanService(planRepository, entityRepository);
-    }
-
-    @Bean
-    public DiscoveryService discoveryService(LabEntityRepository repository, LabEntityService entityService,
-                                             NetworkDiscoveryProvider discoveryProvider) {
-        return new DiscoveryService(repository, entityService, discoveryProvider);
-    }
-
-    @Bean
-    public ApplicationRunner seedDemoData(LabEntityRepository repository) {
-        return args -> {
-            if (repository.findAll().isEmpty()) {
-                List.of(
+    void initialize(@Observes StartupEvent event) {
+        initializeSchema();
+        if (repository.findAll().isEmpty()) {
+            List.of(
                     new LabEntity("gateway", "OPNsense router", EntityType.HARDWARE, "Gateway & firewall",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "Routes between trusted, server, and IoT networks.",
                         1, List.of("Internet", "Inter-VLAN routing"), List.of("vlan-admin"),
@@ -93,8 +86,26 @@ public class DemoData {
                     new LabEntity("vlan-storage", "Storage", EntityType.NETWORK, "VLAN 30",
                         AcquisitionState.OWNED, ImplementationState.IN_USE, "NAS and backup traffic.", 30, List.of(), List.of(), List.of(), List.of(),
                         List.of("192.168.30.0/24"))
-                ).forEach(repository::save);
+            ).forEach(repository::save);
+        }
+    }
+
+    private void initializeSchema() {
+        try (var input = getClass().getClassLoader().getResourceAsStream("schema.sql")) {
+            if (input == null) {
+                throw new IllegalStateException("Database schema resource schema.sql was not found.");
             }
-        };
+            String schema = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            try (Connection connection = dataSource.getConnection();
+                 Statement statement = connection.createStatement()) {
+                for (String sql : schema.split(";")) {
+                    if (!sql.isBlank()) {
+                        statement.execute(sql);
+                    }
+                }
+            }
+        } catch (java.io.IOException | SQLException exception) {
+            throw new IllegalStateException("Unable to initialize the database schema.", exception);
+        }
     }
 }

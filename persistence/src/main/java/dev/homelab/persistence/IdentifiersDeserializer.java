@@ -1,22 +1,20 @@
 package dev.homelab.persistence;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.TreeNode;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import dev.homelab.domain.IdType;
 import dev.homelab.domain.Identifiers;
 
-import java.io.IOException;
-
-public class IdentifiersDeserializer extends JsonDeserializer<Identifiers> {
+public class IdentifiersDeserializer extends ValueDeserializer<Identifiers> {
     @Override
-    public Identifiers deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-        TreeNode node = p.getCodec().readTree(p);
-        if (node instanceof TextNode textNode) {
-            return new Identifiers(IdType.IP4_ADDRESS, textNode.asText(), null);
+    public Identifiers deserialize(JsonParser p, DeserializationContext ctxt) {
+        JsonNode node = p.readValueAsTree();
+        if (node instanceof StringNode stringNode) {
+            return new Identifiers(IdType.IP4_ADDRESS, stringNode.asText(), null);
         } else if (node instanceof ObjectNode objectNode) {
             IdType idType = IdType.IP4_ADDRESS;
             if (objectNode.hasNonNull("id")) {

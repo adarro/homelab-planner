@@ -4,7 +4,7 @@ import dev.homelab.application.LocalNetworkInterfaceAddress;
 import dev.homelab.application.MdnsDiscoveryResult;
 import dev.homelab.application.MdnsServiceRecord;
 import dev.homelab.application.NetworkDiscoveryProvider;
-import org.springframework.stereotype.Component;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import javax.jmdns.JmDNS;
 import javax.jmdns.ServiceInfo;
@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
-@Component
+@ApplicationScoped
 public class SystemNetworkDiscoveryProvider implements NetworkDiscoveryProvider {
     private static final String SERVICE_TYPE_ENUMERATION = "_services._dns-sd._udp.local.";
     private static final int TYPE_ENUMERATION_TIMEOUT_MS = 1_000;

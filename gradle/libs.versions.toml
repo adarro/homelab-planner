@@ -1,27 +1,29 @@
 [versions]
 kotlin = "2.4.21"
-spring-boot = "3.5.7"
-spring-dependency-management = "1.1.7"
-dokka = "2.0.0"
+quarkus = "4.0.1"
+jackson3 = "3.1.8"
+dokka = "2.2.0"
 playwright = "1.65.1"
 jmdns = "3.6.1"
 
 [libraries]
-spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
-spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
-spring-boot-starter-jdbc = { module = "org.springframework.boot:spring-boot-starter-jdbc" }
-spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
-spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
-spring-context = { module = "org.springframework:spring-context" }
-spring-jdbc = { module = "org.springframework:spring-jdbc" }
-jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "jackson3" }
 h2 = { module = "com.h2database:h2" }
 playwright-java = { module = "com.microsoft.playwright:playwright", version.ref = "playwright" }
 jmdns = { module = "org.jmdns:jmdns", version.ref = "jmdns" }
+quarkus-bom = { module = "io.quarkus.platform:quarkus-bom", version.ref = "quarkus" }
+quarkus-rest = { module = "io.quarkus:quarkus-rest" }
+quarkus-rest-jackson = { module = "io.quarkus:quarkus-rest-jackson" }
+quarkus-kotlin = { module = "io.quarkus:quarkus-kotlin" }
+quarkus-jdbc-h2 = { module = "io.quarkus:quarkus-jdbc-h2" }
+quarkus-agroal = { module = "io.quarkus:quarkus-agroal" }
+quarkus-narayana-jta = { module = "io.quarkus:quarkus-narayana-jta" }
+quarkus-security = { module = "io.quarkus:quarkus-security" }
+quarkus-junit5 = { module = "io.quarkus:quarkus-junit5" }
+quarkus-test-security = { module = "io.quarkus:quarkus-test-security" }
+rest-assured = { module = "io.rest-assured:rest-assured" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
-spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
-spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
+quarkus = { id = "io.quarkus", version.ref = "quarkus" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

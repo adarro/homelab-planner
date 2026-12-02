@@ -1,54 +1,47 @@
 package dev.homelab.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@QuarkusTest
 public class MigrationPlanControllerTest {
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
+    @Inject
+    ObjectMapper objectMapper;
 
     @Test
     public void createsAndPersistsAnIndependentMigrationPlan() throws Exception {
         String name = "Migration test " + UUID.randomUUID();
-        String responseBody = mockMvc.perform(post("/api/migration-plans")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new CreatePlanRequest(name, "Test snapshot"))))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.name").value(name))
-            .andExpect(jsonPath("$.description").value("Test snapshot"))
-            .andExpect(jsonPath("$.status").value("DRAFT"))
-            .andExpect(jsonPath("$.currentEntities").isArray())
-            .andExpect(jsonPath("$.targetEntities").isEmpty())
-            .andReturn().getResponse().getContentAsString();
+        String responseBody = given()
+            .contentType("application/json")
+            .body(objectMapper.writeValueAsString(new CreatePlanRequest(name, "Test snapshot")))
+            .when().post("/api/migration-plans")
+            .then()
+            .statusCode(201)
+            .body("name", equalTo(name))
+            .body("description", equalTo("Test snapshot"))
+            .body("status", equalTo("DRAFT"))
+            .body("currentEntities.size()", is(10))
+            .body("targetEntities.size()", is(0))
+            .extract().asString();
 
         String id = objectMapper.readTree(responseBody).get("id").asText();
-        mockMvc.perform(get("/api/migration-plans/" + id))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.id").value(id))
-            .andExpect(jsonPath("$.currentEntities").isArray());
+        given().when().get("/api/migration-plans/" + id)
+            .then().statusCode(200)
+            .body("id", equalTo(id))
+            .body("currentEntities.size()", is(10));
 
-        mockMvc.perform(delete("/api/migration-plans/" + id))
-            .andExpect(status().isNoContent());
-        mockMvc.perform(get("/api/migration-plans/" + id))
-            .andExpect(status().isNotFound());
+        given().when().delete("/api/migration-plans/" + id).then().statusCode(204);
+        given().when().get("/api/migration-plans/" + id)
+            .then().statusCode(404)
+            .body("message", equalTo("No migration plan exists with id '" + id + "'."));
     }
 
     private record CreatePlanRequest(String name, String description) {}

@@ -1,8 +1,5 @@
 package dev.homelab.web;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.module.kotlin.KotlinModule;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
 import dev.homelab.domain.IdType;
@@ -10,23 +7,25 @@ import dev.homelab.domain.Identifiers;
 import dev.homelab.domain.ImplementationState;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.PricingLink;
-import dev.homelab.persistence.JacksonConfig;
+import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@QuarkusTest
 public class SerializationTest {
+    @Inject
+    ObjectMapper mapper;
 
     @Test
     public void testSerializationAndDeserialization() throws Exception {
-        ObjectMapper mapper = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .registerModule(new KotlinModule.Builder().build())
-            .registerModule(new JacksonConfig().pricingLinkJacksonModule());
-
         LabEntity entity = new LabEntity(
             "nas", "NAS", EntityType.HARDWARE, "Storage", AcquisitionState.TO_PURCHASE,
             ImplementationState.IN_USE,
@@ -62,11 +61,6 @@ public class SerializationTest {
 
     @Test
     public void testLegacyStringPricingLinksCompatibility() throws Exception {
-        ObjectMapper mapper = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .registerModule(new KotlinModule.Builder().build())
-            .registerModule(new JacksonConfig().pricingLinkJacksonModule());
-
         String legacyJson = """
             {
                 "id": "nas",
@@ -92,11 +86,6 @@ public class SerializationTest {
 
     @Test
     public void testLegacyStringIdentifiersCompatibility() throws Exception {
-        ObjectMapper mapper = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .registerModule(new KotlinModule.Builder().build())
-            .registerModule(new JacksonConfig().pricingLinkJacksonModule());
-
         String legacyJson = """
             {
                 "id": "nas",

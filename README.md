@@ -15,10 +15,18 @@ and map their relationships across network, hardware, software, and service laye
 From the project root:
 
 ```shell
-./gradlew :web:bootRun
+SHUTDOWN_ADMIN_PASSWORD='set-a-strong-password' ./gradlew :web:quarkusDev
 ```
 
-On Windows, use `.\gradlew.bat :web:bootRun`. Open <http://localhost:8080>.
+Set `SHUTDOWN_ADMIN_USERNAME` to override the default `admin` username. The
+password is read from `SHUTDOWN_ADMIN_PASSWORD`; it is never stored in the
+repository. Open <http://localhost:8080>.
+
+The `POST /actuator/shutdown` operation requires HTTP Basic authentication and
+the `admin` role. Basic credentials are not encrypted by HTTP, so expose this
+operation only over HTTPS (for example, behind a TLS-terminating reverse
+proxy); do not expose the development server directly to an untrusted
+network.
 The first launch seeds a small example homelab. Data is stored in the local
 `homelab-data.mv.db` H2 database and remains available across restarts.
 
@@ -26,10 +34,10 @@ The first launch seeds a small example homelab. Data is stored in the local
 
 ```shell
 ./gradlew test
-./gradlew :web:bootJar
+./gradlew :web:quarkusBuild
 ```
 
-The runnable application is `web/build/libs/homelab-planner.jar`.
+The runnable Quarkus application is under `web/build/`.
 
 ## Project layout
 

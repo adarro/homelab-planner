@@ -1,11 +1,16 @@
 plugins {
-    id("homelab.java-conventions")
+    id("homelab.base-conventions")
+    `java-library`
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
 }
 
 dependencies {
     implementation(project(":domain"))
-    implementation(libs.spring.context)
-    implementation(libs.spring.jdbc)
-    implementation(libs.jackson.module.kotlin)
-    implementation(libs.h2)
+    implementation(platform(libs.quarkus.bom))
+    implementation("tools.jackson.core:jackson-databind")
 }

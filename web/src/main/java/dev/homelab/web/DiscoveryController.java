@@ -7,42 +7,50 @@ import dev.homelab.application.DiscoveryMethodInfo;
 import dev.homelab.application.DiscoveryRunRequest;
 import dev.homelab.application.DiscoveryRunResponse;
 import dev.homelab.application.DiscoveryService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.transaction.annotation.Transactional;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/api/discovery")
+@Path("/api/discovery")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
 public class DiscoveryController {
     private final DiscoveryService service;
 
+    @Inject
     public DiscoveryController(DiscoveryService service) {
         this.service = service;
     }
 
-    @GetMapping("/methods")
+    @GET
+    @Path("/methods")
     public List<DiscoveryMethodInfo> methods() {
         return service.methods();
     }
 
-    @GetMapping("/interfaces")
+    @GET
+    @Path("/interfaces")
     public List<DiscoveryInterfaceInfo> interfaces() {
         return service.interfaces();
     }
 
-    @PostMapping("/runs")
-    public DiscoveryRunResponse discover(@RequestBody DiscoveryRunRequest request) {
+    @POST
+    @Path("/runs")
+    public DiscoveryRunResponse discover(DiscoveryRunRequest request) {
         return service.discover(request);
     }
 
-    @PostMapping("/apply")
+    @POST
+    @Path("/apply")
     @Transactional
-    public DiscoveryApplyResult apply(@RequestBody List<DiscoveryApplyDecision> decisions) {
+    public DiscoveryApplyResult apply(List<DiscoveryApplyDecision> decisions) {
         return service.apply(decisions);
     }
 }

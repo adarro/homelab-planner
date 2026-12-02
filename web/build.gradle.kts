@@ -1,24 +1,42 @@
+import java.util.UUID
+
 plugins {
-    id("homelab.spring-boot-conventions")
+    alias(libs.plugins.quarkus)
 }
 
 dependencies {
+    implementation(enforcedPlatform(libs.quarkus.bom))
     implementation(project(":domain"))
     implementation(project(":application"))
     implementation(project(":persistence"))
-    implementation(libs.spring.boot.starter.web)
-    implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.quarkus.rest)
+    implementation(libs.quarkus.rest.jackson)
+    implementation(libs.quarkus.kotlin)
     implementation(libs.jackson.module.kotlin)
-    implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.quarkus.jdbc.h2)
+    implementation(libs.quarkus.agroal)
+    implementation(libs.quarkus.narayana.jta)
+    implementation(libs.quarkus.security)
     implementation(libs.jmdns)
-    runtimeOnly(libs.h2)
-    testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.quarkus.junit5)
+    testImplementation(libs.quarkus.test.security)
+    testImplementation(libs.rest.assured)
     testImplementation(libs.playwright.java)
 }
 
 tasks.named<Test>("test") {
+    val testAdminPassword = UUID.randomUUID().toString()
+    environment("SHUTDOWN_ADMIN_USERNAME", "admin")
+    environment("SHUTDOWN_ADMIN_PASSWORD", testAdminPassword)
+    systemProperty("shutdown.test.admin-password", testAdminPassword)
     useJUnitPlatform {
         excludeTags("browser-smoke")
+    }
+}
+
+tasks.processResources {
+    from("src/main/resources/static") {
+        into("META-INF/resources")
     }
 }
 

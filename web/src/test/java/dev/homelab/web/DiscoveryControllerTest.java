@@ -1,47 +1,36 @@
 package dev.homelab.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@QuarkusTest
 public class DiscoveryControllerTest {
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @Test
-    public void listsSupportedAndUnavailableDiscoveryMethods() throws Exception {
-        mockMvc.perform(get("/api/discovery/methods"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].id").value("MDNS"))
-            .andExpect(jsonPath("$[0].supported").value(true))
-            .andExpect(jsonPath("$[1].supported").value(false));
+    public void listsSupportedAndUnavailableDiscoveryMethods() {
+        given()
+            .when().get("/api/discovery/methods")
+            .then()
+            .statusCode(200)
+            .body("[0].id", equalTo("MDNS"))
+            .body("[0].supported", is(true))
+            .body("[1].supported", is(false));
     }
 
     @Test
-    public void discoveryRequiresExplicitScopeConfirmation() throws Exception {
-        mockMvc.perform(post("/api/discovery/runs")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                    {"interfaceName":"eth0","address":"192.168.1.10","methods":["MDNS"],"scopeConfirmed":false}
-                    """))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value(
+    public void discoveryRequiresExplicitScopeConfirmation() {
+        given()
+            .contentType("application/json")
+            .body("""
+                {"interfaceName":"eth0","address":"192.168.1.10","methods":["MDNS"],"scopeConfirmed":false}
+                """)
+            .when().post("/api/discovery/runs")
+            .then()
+            .statusCode(400)
+            .body("message", equalTo(
                 "Confirm that you are authorized to discover the selected local interface."
             ));
     }
@@ -71,22 +60,25 @@ public class DiscoveryControllerTest {
             """.formatted(finding, finding);
         int initialCount = entityCount();
 
-        mockMvc.perform(post("/api/discovery/apply")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(body))
-            .andExpect(status().isBadRequest())
-            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.message").value(
-                "Choose Create, Update, Ignore, or Defer for each finding."
-            ));
+        given()
+            .contentType("application/json")
+            .body(body)
+            .when().post("/api/discovery/apply")
+            .then()
+            .statusCode(400)
+            .body("message", equalTo("Choose Create, Update, Ignore, or Defer for each finding."));
 
-        assertEquals(initialCount, entityCount());
+        org.junit.jupiter.api.Assertions.assertEquals(initialCount, entityCount());
     }
 
-    private int entityCount() throws Exception {
-        String response = mockMvc.perform(get("/api/entities"))
-            .andExpect(status().isOk())
-            .andReturn().getResponse().getContentAsString();
-        return objectMapper.readTree(response).size();
+    private int entityCount() {
+        return given()
+            .when().get("/api/entities")
+            .then()
+            .statusCode(200)
+            .extract()
+            .jsonPath()
+            .getList("$")
+            .size();
     }
 }

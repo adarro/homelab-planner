@@ -5,29 +5,28 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import io.quarkus.test.common.http.TestHTTPResource;
+import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
+
+import java.net.URI;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("browser-smoke")
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "spring.datasource.url=jdbc:h2:mem:playwright-smoke;DB_CLOSE_DELAY=-1"
-)
+@QuarkusTest
 public class MigrationPlanningSmokeTest {
-    @LocalServerPort
-    private int port;
+    @TestHTTPResource
+    URI baseUri;
 
     @Test
     public void createsTargetAndTracksRetirementDetails() {
         try (Playwright playwright = Playwright.create();
              Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true))) {
             Page page = browser.newPage();
-            page.navigate("http://127.0.0.1:" + port);
+            page.navigate(baseUri.toString());
             page.locator("[data-view='migration']").click();
             page.locator("#create-migration-plan").click();
             page.locator("#migration-plan-form input[name='name']").fill("Browser migration smoke");

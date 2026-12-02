@@ -6,12 +6,15 @@
 
 ## Tasks
 
-### Phase: Foundation
+### Phase: Foundation 📌 774b02d
 - ✅ t1 [teamlead] Establish migration principles and project constraints (2026-12-01T21:21:57Z→2026-12-01T21:24:05Z, 2m 8s)
 
+### Phase: Clarification
+- 🔄 t1.1 [teamlead] Run clarifying-scenarios gate for migration inputs (dispatched 2026-12-01T21:28:32Z) [deps: t1]
+
 ### Phase: Analysis
-- ⏳ t2 [architect] Analyze current application architecture and migration risks [deps: t1]
-- ⏳ t3 [pm] Inventory API, UI, H2, and discovery behavior to preserve [deps: t1]
+- ⏳ t2 [architect] Analyze current application architecture and migration risks [deps: t1, t1.1]
+- ⏳ t3 [pm] Inventory API, UI, H2, and discovery behavior to preserve [deps: t1, t1.1]
 
 ### Phase: Design
 - ⏳ t4 [architect] Design the smallest coherent Quarkus target architecture [deps: t2, t3]

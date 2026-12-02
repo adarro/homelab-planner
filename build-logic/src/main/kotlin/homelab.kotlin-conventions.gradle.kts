@@ -14,8 +14,3 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     }
 }
 
-tasks.withType<org.jetbrains.dokka.gradle.AbstractDokkaLeafTask>().configureEach {
-    dokkaSourceSets.register("main") {
-        sourceRoots.from(file("src/main/kotlin"))
-    }
-}

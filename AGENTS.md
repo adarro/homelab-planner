@@ -60,7 +60,8 @@ Before marking any task complete, verify changes using the project's standard to
   - Creating or editing source code, unit tests, and documentation.
   - Running local builds, linters, typecheckers, and unit test suites.
 - **Requires Explicit Confirmation:**
-  - Deleting files or directories.
+  - Deleting files or directories
+    -  Exception: transient temporary project build directories such as Gradle's `build/`, Maven's `out/`.
   - Modifying CI/CD pipelines (`.github/workflows/`, `Jenkinsfile`, `.circleci/`), Dockerfiles, or infrastructure-as-code.
   - Creating or altering database schema migrations.
   - Running destructive git commands (`git reset --hard`, `git push --force`) or publishing packages/artifacts.
@@ -69,3 +70,10 @@ Before marking any task complete, verify changes using the project's standard to
 
 ## 7. Documentation Sync
 - Update relevant `README.md` files, API docs, or inline KDoc/JSDoc comments whenever public behavior, CLI flags, or environment variables change.
+
+---
+
+## 8. Versioning
+- Use Sementic versionning
+- Maintain a `Changelog.md` when versions are detected
+

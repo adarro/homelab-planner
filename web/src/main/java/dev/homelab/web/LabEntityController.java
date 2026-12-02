@@ -3,52 +3,57 @@ package dev.homelab.web;
 import dev.homelab.application.LabEntityService;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityInput;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/api/entities")
+@Path("/api/entities")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
 public class LabEntityController {
     private final LabEntityService service;
 
+    @Inject
     public LabEntityController(LabEntityService service) {
         this.service = service;
     }
 
-    @GetMapping
+    @GET
     public List<LabEntity> list() {
         return service.list();
     }
 
-    @GetMapping("/{id}")
-    public LabEntity get(@PathVariable String id) {
+    @GET
+    @Path("/{id}")
+    public LabEntity get(@PathParam("id") String id) {
         return service.get(id);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public LabEntity create(@RequestBody LabEntityInput input) {
-        return service.create(input);
+    @POST
+    public Response create(LabEntityInput input) {
+        return Response.status(Response.Status.CREATED).entity(service.create(input)).build();
     }
 
-    @PutMapping("/{id}")
-    public LabEntity update(@PathVariable String id, @RequestBody LabEntityInput input) {
+    @PUT
+    @Path("/{id}")
+    public LabEntity update(@PathParam("id") String id, LabEntityInput input) {
         return service.update(id, input);
     }
 
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String id) {
+    @DELETE
+    @Path("/{id}")
+    public Response delete(@PathParam("id") String id) {
         service.delete(id);
+        return Response.noContent().build();
     }
 }

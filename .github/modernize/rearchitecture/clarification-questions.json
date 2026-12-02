@@ -1,0 +1,645 @@
+{
+  "schema": "clarification-questions/v1",
+  "generated_at": "2026-12-01T21:27:54Z",
+  "user_input": "Implement the pre-existing migration plan in workspace /home/geek/projects/playground/homework. Planning path: specs/quarkus/migration-plan.md. Read the plan, all relevant specs/quarkus specifications, and repository docs before changing anything. Create the required branch and implement the smallest coherent Quarkus migration, preserving API/UI/H2/discovery contracts. Explicit decisions: protected authenticated administrator shutdown operation with no hardcoded credentials; H2 cutover must use a backup; select the latest stable Quarkus compatible with Gradle 9.9.1 and adjust minimum Java only if officially required; no CI/infrastructure/Docker changes and no file deletions without approval; use current official docs/APIs; run targeted tests/build and fix failures. Stop and report rather than proceeding if an undecided major design choice or breaking API/data-schema change is required. The planning file may differ from generated tasks format. The coordinator has not pre-created a branch. Handle branch creation appropriately. Return concise evidence: files changed, exact versions, security/H2 decisions, validation results, and blockers.",
+  "title": "Small in-place Quarkus migration",
+  "assessment_snapshot": {
+    "intro": "The workspace is a five-module Kotlin/Java Gradle application with a web/UI module and existing API, H2, and discovery behavior to preserve:",
+    "bullets": [
+      "Project profile identifies domain, application, persistence, web/UI, and build-logic modules; no separate frontend package manifest was detected.",
+      "The teamlead constitution sets migration mode to in-place UPGRADE, protects API/UI/H2/discovery contracts, and requires a verified H2 backup before cutover.",
+      "Quarkus exact version is to be selected by the implementation team from current official compatibility evidence; the target must remain compatible with Gradle 9.9.1."
+    ]
+  },
+  "proposed_outcome": "Perform the smallest in-place runtime migration to a stable Quarkus release compatible with Gradle 9.9.1, preserving existing API, UI, H2 schema/payload, and discovery behavior. Require authenticated administrator authorization for shutdown without hardcoded credentials, verify a database backup before cutover, and avoid CI/infrastructure/Docker changes or unapproved deletions. Resolve any still-open major identity-integration choice before implementation.",
+  "scope": [
+    "frontend",
+    "backend",
+    "generic"
+  ],
+  "status": "answered",
+  "questions": [
+    {
+      "id": "F1",
+      "kit": "frontend",
+      "field": "target.framework",
+      "title": "Frontend framework",
+      "question": "Which frontend framework and major version should remain in use? Confirm that the existing UI framework/version should be retained, or specify a target framework and version.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "Preserve the current UI framework and version; no frontend rewrite",
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Preserve the current UI framework and version; no frontend rewrite",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve the current UI framework and version; no frontend rewrite",
+          "label": "Preserve current UI; no frontend rewrite"
+        },
+        {
+          "value": "React (specify major version)",
+          "label": "React (specify major version)"
+        },
+        {
+          "value": "Vue (specify major version)",
+          "label": "Vue (specify major version)"
+        },
+        {
+          "value": "Angular (specify major version)",
+          "label": "Angular (specify major version)"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F2",
+      "kit": "frontend",
+      "field": "target.component_library",
+      "title": "UI component library",
+      "question": "Which component/UI library should the target UI use? Confirm retaining the current library or specify another library and version.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "Preserve the current component library",
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Preserve the current component library",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve the current component library",
+          "label": "Preserve current component library"
+        },
+        {
+          "value": "Use the existing framework's native components",
+          "label": "Use framework-native components"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F3",
+      "kit": "frontend",
+      "field": "visual.screenshots",
+      "title": "Current UI references",
+      "question": "Provide screenshot/recording file paths or staging URLs for the existing screens, or state that no visual recreation is in scope because the existing UI will remain unchanged.",
+      "importance": "required",
+      "impact": 3,
+      "recommended": null,
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "UI will remain unchanged for this part.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "F4",
+      "kit": "frontend",
+      "field": "visual.design_system",
+      "title": "Visual design system",
+      "question": "What design system, token source, or visual-preservation rule applies? For example, identify an existing tokens file/Storybook/Figma source, or confirm that current visuals must match pixel-by-pixel.",
+      "importance": "required",
+      "impact": 3,
+      "recommended": "Preserve existing styling; no visual redesign",
+      "default": "match existing pixel-by-pixel using extracted CSS custom properties",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Preserve existing styling; no visual redesign",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Match the existing UI pixel-by-pixel using its current styles/tokens",
+          "label": "Match existing UI pixel-by-pixel"
+        },
+        {
+          "value": "Preserve existing styling; no visual redesign",
+          "label": "Preserve styling; no redesign"
+        },
+        {
+          "value": "Use a new design system (specify)",
+          "label": "Use a new design system"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F5",
+      "kit": "frontend",
+      "field": "compliance.accessibility",
+      "title": "Accessibility target",
+      "question": "Which accessibility standard should the UI target?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "WCAG 2.1 AA",
+      "default": "WCAG 2.1 AA",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "WCAG 2.1 AA",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "WCAG 2.1 AA",
+          "label": "WCAG 2.1 AA"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "WCAG 2.2 AA"
+        },
+        {
+          "value": "Section 508",
+          "label": "Section 508"
+        },
+        {
+          "value": "No additional accessibility requirement",
+          "label": "No additional requirement"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F6",
+      "kit": "frontend",
+      "field": "compatibility.browsers",
+      "title": "Browser targets",
+      "question": "Which browser/runtime versions must remain supported?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "Modern evergreen browsers (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "default": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Modern evergreen browsers (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+          "label": "Modern evergreen (latest 2 major versions)"
+        },
+        {
+          "value": "Match the currently supported browsers",
+          "label": "Match current browser support"
+        },
+        {
+          "value": "Specify browser/version list",
+          "label": "Specify browser/version list"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F7",
+      "kit": "frontend",
+      "field": "responsive.breakpoints",
+      "title": "Responsive behavior",
+      "question": "What responsive layout strategy should be preserved or targeted?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "Preserve current responsive behavior and breakpoints",
+      "default": "mobile-first using existing breakpoints detected from codebase",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Preserve current responsive behavior and breakpoints",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve current responsive behavior and breakpoints",
+          "label": "Preserve current behavior/breakpoints"
+        },
+        {
+          "value": "Mobile-first using existing breakpoints",
+          "label": "Mobile-first, existing breakpoints"
+        },
+        {
+          "value": "Desktop-only",
+          "label": "Desktop-only"
+        },
+        {
+          "value": "Specify breakpoint values",
+          "label": "Specify breakpoints"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F8",
+      "kit": "frontend",
+      "field": "i18n.locales",
+      "title": "Locales in scope",
+      "question": "Which locales are in scope for the UI?",
+      "importance": "optional",
+      "impact": 1,
+      "recommended": "Preserve current locales; keep existing i18n library if present",
+      "default": "preserve current locales; keep existing i18n library if present",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "preserve current locales; keep existing i18n library if present",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve current locales; keep existing i18n library if present",
+          "label": "Preserve current locales"
+        },
+        {
+          "value": "No localization",
+          "label": "No localization"
+        },
+        {
+          "value": "Specify locale codes",
+          "label": "Specify locale codes"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F9",
+      "kit": "frontend",
+      "field": "state_mgmt.preference",
+      "title": "Client-side state",
+      "question": "What client-side state-management approach should the UI use?",
+      "importance": "optional",
+      "impact": 1,
+      "recommended": "Preserve existing pattern if identifiable; otherwise use minimal framework-native state",
+      "default": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Preserve existing pattern if identifiable; otherwise use minimal framework-native state",
+          "label": "Preserve existing/minimal native state"
+        },
+        {
+          "value": "Specify a state-management library",
+          "label": "Specify a library"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F10",
+      "kit": "frontend",
+      "field": "routing.preference",
+      "title": "Routing strategy",
+      "question": "Which routing strategy should the UI use while preserving existing browser URLs?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "Match existing routes",
+      "default": "use the de-facto router for the chosen target framework",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "use the de-facto router for the chosen target framework",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Match existing routes",
+          "label": "Match existing routes"
+        },
+        {
+          "value": "Use the target framework's default router",
+          "label": "Framework default router"
+        },
+        {
+          "value": "Specify a routing library",
+          "label": "Specify a library"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B1",
+      "kit": "backend",
+      "field": "target.framework",
+      "title": "Backend framework/version",
+      "question": "Confirm the target backend framework and version-selection policy. Is the target the latest stable Quarkus release officially compatible with Gradle 9.9.1, with the exact release selected and pinned using current official documentation at implementation time?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Latest stable Quarkus officially compatible with Gradle 9.9.1; select exact release from current official sources",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Latest stable Quarkus officially compatible with Gradle 9.9.1; select exact release from current official sources",
+      "answer": {
+        "value": "Latest stable Quarkus officially compatible with Gradle 9.9.1; select exact release from current official sources",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Latest stable Quarkus officially compatible with Gradle 9.9.1; select exact release from current official sources",
+          "label": "Latest stable compatible Quarkus release (recommended)"
+        },
+        {
+          "value": "Specify an exact Quarkus release",
+          "label": "Specify exact Quarkus release"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B2",
+      "kit": "backend",
+      "field": "api.contract_preservation",
+      "title": "API compatibility policy",
+      "question": "What API contract preservation policy applies to the migration?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "must preserve",
+      "default": "must preserve",
+      "prefilled": true,
+      "prefilled_value": "must preserve",
+      "answer": {
+        "value": "must preserve",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must preserve",
+          "label": "Must preserve all existing API contracts"
+        },
+        {
+          "value": "can break with versioning",
+          "label": "Breaking changes only with versioning"
+        },
+        {
+          "value": "can break",
+          "label": "Breaking changes allowed"
+        },
+        {
+          "value": "partial: specify contracts",
+          "label": "Preserve a specified subset"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B3",
+      "kit": "backend",
+      "field": "data.migration_strategy",
+      "title": "Database cutover strategy",
+      "question": "Confirm the H2 cutover approach, including how the existing database will be protected and verified.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "in-place: preserve existing H2 schema/payloads; verify a backup and working copy before cutover",
+      "default": "TBD / assess in research phase",
+      "prefilled": true,
+      "prefilled_value": "in-place: preserve existing H2 schema/payloads; verify a backup and working copy before cutover",
+      "answer": {
+        "value": "in-place: preserve existing H2 schema/payloads; verify a backup and working copy before cutover",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "in-place: preserve existing H2 schema/payloads; verify a backup and working copy before cutover",
+          "label": "In-place H2; verified backup and working copy"
+        },
+        {
+          "value": "dual-write",
+          "label": "Dual-write"
+        },
+        {
+          "value": "new schema",
+          "label": "New schema/ETL"
+        },
+        {
+          "value": "no migration",
+          "label": "No database migration"
+        },
+        {
+          "value": "TBD / assess in research phase",
+          "label": "Defer strategy"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B4",
+      "kit": "backend",
+      "field": "auth.framework",
+      "title": "Shutdown identity integration",
+      "question": "Which authentication/identity integration should protect the administrator-only shutdown operation? The required policy is authenticated administrator access, no hardcoded credentials, 401 for unauthenticated callers and 403 for authenticated non-admins; resolve the provider choice before implementation.",
+      "importance": "recommended",
+      "impact": 5,
+      "recommended": "Reuse an existing externally configured identity provider, if present",
+      "default": "preserve existing auth mechanism; detect from codebase",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "preserve existing auth mechanism; detect from codebase",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Reuse an existing externally configured identity provider, if present",
+          "label": "Reuse existing external identity provider"
+        },
+        {
+          "value": "Use an externally configured OIDC identity provider",
+          "label": "External OIDC provider"
+        },
+        {
+          "value": "Specify another externally configured provider",
+          "label": "Other external provider"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B5",
+      "kit": "backend",
+      "field": "nfr.sla",
+      "title": "Performance/SLA targets",
+      "question": "What latency, throughput, or availability targets must the Quarkus migration meet?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": null,
+      "default": "match current production baseline; no regression",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "match current production baseline; no regression",
+        "source": "default"
+      },
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G1",
+      "kit": "generic",
+      "field": "success.definition",
+      "title": "Definition of done",
+      "question": "What outcome defines successful completion of the migration?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Smallest coherent Quarkus migration passes the targeted tests/build and preserves the existing API, UI, H2 schema/payload, and discovery contracts; protected administrator shutdown and verified H2 backup/cutover requirements are met.",
+      "answer": {
+        "value": "Smallest coherent Quarkus migration passes the targeted tests/build and preserves the existing API, UI, H2 schema/payload, and discovery contracts; protected administrator shutdown and verified H2 backup/cutover requirements are met.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G2",
+      "kit": "generic",
+      "field": "out_of_scope",
+      "title": "Out-of-scope boundaries",
+      "question": "Which areas must remain untouched or require approval before changes?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": null,
+      "default": "no explicit exclusions; agent will infer from project structure",
+      "prefilled": true,
+      "prefilled_value": "No CI, infrastructure, or Docker changes; no file deletions without approval; do not make breaking API or persisted-data/schema changes; stop and report if an undecided major design choice is required.",
+      "answer": {
+        "value": "No CI, infrastructure, or Docker changes; no file deletions without approval; do not make breaking API or persisted-data/schema changes; stop and report if an undecided major design choice is required.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    },
+    {
+      "id": "G3",
+      "kit": "generic",
+      "field": "existing_tests.posture",
+      "title": "Test-suite policy",
+      "question": "Which existing tests/build checks must pass, and may any existing tests be replaced?",
+      "importance": "recommended",
+      "impact": 4,
+      "recommended": "partial: targeted tests/build must pass; fix failures",
+      "default": "must pass",
+      "prefilled": true,
+      "prefilled_value": "partial: targeted tests/build must pass; fix failures",
+      "answer": {
+        "value": "partial: targeted tests/build must pass; fix failures",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must pass",
+          "label": "All existing tests must pass"
+        },
+        {
+          "value": "can rewrite",
+          "label": "Existing tests may be replaced with equivalent coverage"
+        },
+        {
+          "value": "ignore",
+          "label": "Existing suite may be ignored"
+        },
+        {
+          "value": "partial: targeted tests/build must pass; fix failures",
+          "label": "Targeted tests/build must pass; fix failures"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G4",
+      "kit": "generic",
+      "field": "target.output_location",
+      "title": "Migration output location",
+      "question": "The assessment classifies this as a rewrite, while the upstream constitution records an in-place UPGRADE. Confirm where the implementation should go.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "in-place",
+      "default": "new sibling directory: homework-new",
+      "prefilled": true,
+      "prefilled_value": "in-place",
+      "answer": {
+        "value": "in-place",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "in-place",
+          "label": "In-place in the existing repository"
+        },
+        {
+          "value": "new sibling directory: homework-new",
+          "label": "New sibling directory: homework-new"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G5",
+      "kit": "generic",
+      "field": "constraints.additional",
+      "title": "Additional constraints",
+      "question": "Confirm or add any additional requirements, exclusions, dependencies, compliance rules, or operational constraints beyond those listed above.",
+      "importance": "optional",
+      "impact": 3,
+      "recommended": null,
+      "default": "None beyond the decisions listed in this specification.",
+      "prefilled": true,
+      "prefilled_value": "Select the latest stable Quarkus release compatible with Gradle 9.9.1 and change the Java minimum only if officially required; verify implementation against current official docs/APIs; create the required branch; return concise evidence for changed files, exact versions, security/H2 decisions, validation, and blockers.",
+      "answer": {
+        "value": "Select the latest stable Quarkus release compatible with Gradle 9.9.1 and change the Java minimum only if officially required; verify implementation against current official docs/APIs; create the required branch; return concise evidence for changed files, exact versions, security/H2 decisions, validation, and blockers.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text",
+      "options": []
+    }
+  ]
+}

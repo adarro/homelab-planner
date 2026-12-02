@@ -1,35 +1,17 @@
 package dev.homelab.web;
 
-import dev.homelab.application.EntityNotFoundException;
-import dev.homelab.application.MigrationPlanNotFoundException;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.Provider;
 
-@RestControllerAdvice
-public class ApiExceptionHandler {
-    @ExceptionHandler(EntityNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ApiError notFound(EntityNotFoundException exception) {
-        return new ApiError(exception.getMessage());
-    }
-
-    @ExceptionHandler(MigrationPlanNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ApiError migrationPlanNotFound(MigrationPlanNotFoundException exception) {
-        return new ApiError(exception.getMessage());
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiError badRequest(IllegalArgumentException exception) {
-        return new ApiError(exception.getMessage());
-    }
-
-    @ExceptionHandler(DiscoveryUnavailableException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ApiError discoveryUnavailable(DiscoveryUnavailableException exception) {
-        return new ApiError(exception.getMessage());
+@Provider
+public class ApiExceptionHandler implements ExceptionMapper<IllegalArgumentException> {
+    @Override
+    public Response toResponse(IllegalArgumentException exception) {
+        return Response.status(Response.Status.BAD_REQUEST)
+            .type(MediaType.APPLICATION_JSON_TYPE)
+            .entity(new ApiError(exception.getMessage()))
+            .build();
     }
 }

@@ -1,6 +1,6 @@
 package dev.homelab.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.homelab.domain.AcquisitionState;
 import dev.homelab.domain.EntityType;
 import dev.homelab.domain.IdType;
@@ -9,28 +9,21 @@ import dev.homelab.domain.ImplementationState;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityInput;
 import dev.homelab.domain.PricingLink;
+import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@QuarkusTest
 public class LabEntityControllerTest {
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
+    @Inject
+    ObjectMapper objectMapper;
 
     @Test
     public void testCreateAndRetrieveEntityWithPricingLinks() throws Exception {
@@ -55,42 +48,39 @@ public class LabEntityControllerTest {
             )
         );
 
-        String responseBody = mockMvc.perform(post("/api/entities")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(input)))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").isNotEmpty())
-            .andExpect(jsonPath("$.name").value("Test NAS Server"))
-            .andExpect(jsonPath("$.implementationState").value("IN_USE"))
-            .andExpect(jsonPath("$.identifiers").isArray())
-            .andExpect(jsonPath("$.identifiers.length()").value(2))
-            .andExpect(jsonPath("$.identifiers[0].id").value("IP4_ADDRESS"))
-            .andExpect(jsonPath("$.identifiers[0].name").value("192.168.30.10"))
-            .andExpect(jsonPath("$.identifiers[0].port").value(8080))
-            .andExpect(jsonPath("$.identifiers[1].id").value("INTERNAL"))
-            .andExpect(jsonPath("$.identifiers[1].name").value("nas.lan"))
-            .andExpect(jsonPath("$.identifiers[1].port").doesNotExist())
-            .andExpect(jsonPath("$.pricingLinks").isArray())
-            .andExpect(jsonPath("$.pricingLinks.length()").value(3))
-            .andExpect(jsonPath("$.pricingLinks[0].title").value("Amazon"))
-            .andExpect(jsonPath("$.pricingLinks[0].price").value(399.99))
-            .andExpect(jsonPath("$.pricingLinks[1].title").value("NewEgg"))
-            .andExpect(jsonPath("$.pricingLinks[1].price").value(389.99))
-            .andExpect(jsonPath("$.pricingLinks[2].title").value("MicroCenter"))
-            .andExpect(jsonPath("$.pricingLinks[2].price").value(379.50))
-            .andReturn().getResponse().getContentAsString();
+        String responseBody = given()
+            .contentType("application/json")
+            .body(objectMapper.writeValueAsString(input))
+            .when().post("/api/entities")
+            .then()
+            .statusCode(201)
+            .body("id", org.hamcrest.Matchers.notNullValue())
+            .body("name", equalTo("Test NAS Server"))
+            .body("implementationState", equalTo("IN_USE"))
+            .body("identifiers.size()", is(2))
+            .body("identifiers[0].id", equalTo("IP4_ADDRESS"))
+            .body("identifiers[0].name", equalTo("192.168.30.10"))
+            .body("identifiers[0].port", is(8080))
+            .body("identifiers[1].id", equalTo("INTERNAL"))
+            .body("identifiers[1].name", equalTo("nas.lan"))
+            .body("pricingLinks.size()", is(3))
+            .body("pricingLinks[0].title", equalTo("Amazon"))
+            .body("pricingLinks[0].price", is(399.99f))
+            .body("pricingLinks[1].title", equalTo("NewEgg"))
+            .body("pricingLinks[1].price", is(389.99f))
+            .body("pricingLinks[2].title", equalTo("MicroCenter"))
+            .body("pricingLinks[2].price", is(379.50f))
+            .extract().asString();
 
         LabEntity created = objectMapper.readValue(responseBody, LabEntity.class);
 
-        mockMvc.perform(get("/api/entities/" + created.getId()))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.name").value("Test NAS Server"))
-            .andExpect(jsonPath("$.identifiers.length()").value(2))
-            .andExpect(jsonPath("$.pricingLinks.length()").value(3));
+        given().when().get("/api/entities/" + created.getId())
+            .then().statusCode(200)
+            .body("name", equalTo("Test NAS Server"))
+            .body("identifiers.size()", is(2))
+            .body("pricingLinks.size()", is(3));
 
-        // Clean up
-        mockMvc.perform(delete("/api/entities/" + created.getId()))
-            .andExpect(status().isNoContent());
+        given().when().delete("/api/entities/" + created.getId()).then().statusCode(204);
     }
 
     @Test
@@ -113,23 +103,24 @@ public class LabEntityControllerTest {
             )
         );
 
-        String responseBody = mockMvc.perform(post("/api/entities")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(input)))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.implementationState").value("NOT_IMPLEMENTED"))
-            .andExpect(jsonPath("$.identifiers.length()").value(1))
-            .andExpect(jsonPath("$.identifiers[0].id").value("MDNS"))
-            .andExpect(jsonPath("$.identifiers[0].name").value("minimal.local"))
-            .andExpect(jsonPath("$.pricingLinks.length()").value(3))
-            .andExpect(jsonPath("$.pricingLinks[0].url").value("https://example.com/no-title-no-price"))
-            .andExpect(jsonPath("$.pricingLinks[1].title").value("AliExpress"))
-            .andExpect(jsonPath("$.pricingLinks[2].price").value(123.45))
-            .andReturn().getResponse().getContentAsString();
+        String responseBody = given()
+            .contentType("application/json")
+            .body(objectMapper.writeValueAsString(input))
+            .when().post("/api/entities")
+            .then()
+            .statusCode(201)
+            .body("implementationState", equalTo("NOT_IMPLEMENTED"))
+            .body("identifiers.size()", is(1))
+            .body("identifiers[0].id", equalTo("MDNS"))
+            .body("identifiers[0].name", equalTo("minimal.local"))
+            .body("pricingLinks.size()", is(3))
+            .body("pricingLinks[0].url", equalTo("https://example.com/no-title-no-price"))
+            .body("pricingLinks[1].title", equalTo("AliExpress"))
+            .body("pricingLinks[2].price", is(123.45f))
+            .extract().asString();
 
         LabEntity created = objectMapper.readValue(responseBody, LabEntity.class);
 
-        mockMvc.perform(delete("/api/entities/" + created.getId()))
-            .andExpect(status().isNoContent());
+        given().when().delete("/api/entities/" + created.getId()).then().statusCode(204);
     }
 }

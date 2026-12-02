@@ -1,60 +1,84 @@
 package dev.homelab.persistence;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.homelab.domain.LabEntity;
 import dev.homelab.domain.LabEntityRepository;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
-@Repository
 public class JdbcLabEntityRepository implements LabEntityRepository {
-    private final JdbcTemplate jdbcTemplate;
+    private final DataSource dataSource;
     private final ObjectMapper objectMapper;
 
-    public JdbcLabEntityRepository(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
-        this.jdbcTemplate = jdbcTemplate;
+    public JdbcLabEntityRepository(DataSource dataSource, ObjectMapper objectMapper) {
+        this.dataSource = dataSource;
         this.objectMapper = objectMapper;
     }
 
     @Override
     public List<LabEntity> findAll() {
-        return jdbcTemplate.query(
-            "select payload from lab_entities order by id",
-            (resultSet, rowNumber) -> decode(resultSet.getString("payload"))
-        );
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("select payload from lab_entities order by id");
+             ResultSet resultSet = statement.executeQuery()) {
+            List<LabEntity> entities = new ArrayList<>();
+            while (resultSet.next()) {
+                entities.add(decode(resultSet.getString("payload")));
+            }
+            return entities;
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to read homelab entities.", exception);
+        }
     }
 
     @Override
     public LabEntity findById(String id) {
-        return jdbcTemplate.query(
-            "select payload from lab_entities where id = ?",
-            (resultSet, rowNumber) -> decode(resultSet.getString("payload")),
-            id
-        ).stream().findFirst().orElse(null);
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("select payload from lab_entities where id = ?")) {
+            statement.setString(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? decode(resultSet.getString("payload")) : null;
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to read homelab entity.", exception);
+        }
     }
 
     @Override
     public LabEntity save(LabEntity entity) {
-        jdbcTemplate.update(
-            "merge into lab_entities (id, payload) key (id) values (?, ?)",
-            entity.getId(),
-            encode(entity)
-        );
-        return entity;
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                 "merge into lab_entities (id, payload) key (id) values (?, ?)")) {
+            statement.setString(1, entity.getId());
+            statement.setString(2, encode(entity));
+            statement.executeUpdate();
+            return entity;
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to save homelab entity.", exception);
+        }
     }
 
     @Override
     public void deleteById(String id) {
-        jdbcTemplate.update("delete from lab_entities where id = ?", id);
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("delete from lab_entities where id = ?")) {
+            statement.setString(1, id);
+            statement.executeUpdate();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to delete homelab entity.", exception);
+        }
     }
 
     private LabEntity decode(String payload) {
         try {
             return objectMapper.readValue(payload, LabEntity.class);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Stored homelab entity data is invalid.", exception);
         }
     }
@@ -62,7 +86,7 @@ public class JdbcLabEntityRepository implements LabEntityRepository {
     private String encode(LabEntity entity) {
         try {
             return objectMapper.writeValueAsString(entity);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Unable to serialize homelab entity.", exception);
         }
     }
